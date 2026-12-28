@@ -20,13 +20,28 @@ export function CategoryIcon({ icon, className }: { icon: Category["icon"]; clas
  * Obrazek produktu albo kategorii. Bez zdjecia: kafelek w kolorach kategorii z duza ikona i delikatnym wzorem,
  * zeby sklep wygladal spojnie, zanim dojda zdjecia (public/images/produkty/<sku>.webp).
  */
-export function Art({ category, image, alt, className = "", big = false }: { category: string; image?: string; alt: string; className?: string; big?: boolean }) {
+/** tint: zdjecie w tonacji strony (lekko przygaszone kolory, granatowy cien od dolu, kremowa poswiata) - do zdjec kategorii. */
+export function Art({ category, image, alt, className = "", big = false, tint = false }: { category: string; image?: string; alt: string; className?: string; big?: boolean; tint?: boolean }) {
   const c = categoryBySlug(category);
   const [a, b] = c?.tone ?? ["#f4e7ca", "#dbe7ee"];
   return (
     <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${a} 0%, ${b} 100%)` }}>
       {image ? (
-        <Image src={image} alt={alt} fill sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"} className="object-cover" />
+        <>
+          <Image
+            src={image}
+            alt={alt}
+            fill
+            sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+            className={`object-cover ${tint ? "saturate-[0.8] sepia-[0.12] transition duration-700 group-hover:saturate-100 group-hover:sepia-0" : ""}`}
+          />
+          {tint && (
+            <>
+              <div className="pointer-events-none absolute inset-0 bg-[#43728E]/15 mix-blend-multiply" aria-hidden />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#252959]/45 via-transparent to-[#F4E7CA]/20" aria-hidden />
+            </>
+          )}
+        </>
       ) : (
         <>
           <svg className="absolute inset-0 h-full w-full opacity-[0.18] mix-blend-multiply" aria-hidden>

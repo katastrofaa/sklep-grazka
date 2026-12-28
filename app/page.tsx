@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Clock, HandHeart, MapPin, Package, Phone, Sparkles, Store, Tag, Truck } from "lucide-react";
-import { Art, CategoryIcon } from "@/components/art";
+import { Art } from "@/components/art";
 import { Parallax, Reveal, Words } from "@/components/reveal";
 import { Shop } from "@/components/shop";
 import { categories } from "@/lib/categories";
@@ -66,7 +66,7 @@ export default function Home() {
               <Reveal key={c.slug} delay={0.15 + i * 0.08} className={i % 2 ? "translate-y-8" : ""}>
                 <Link href={`/?kategoria=${c.slug}#sklep`} className="group block" style={{ ["--r" as string]: `${i % 2 ? 1.5 : -1.5}deg` }}>
                   <div className="card overflow-hidden p-2 transition duration-500 ease-(--ease-out-soft) group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgb(37_41_89/0.55)]">
-                    <Art category={c.slug} alt={c.name} className="aspect-square rounded-[1.1rem]" />
+                    <Art category={c.slug} image={c.image} tint alt={c.name} className="aspect-square rounded-[1.1rem]" />
                     <div className="flex items-center justify-between px-2 pt-3 pb-1.5">
                       <span className="font-display text-lg font-bold text-navy">{c.name}</span>
                       <ArrowRight className="h-4 w-4 text-blue transition group-hover:translate-x-1" />
@@ -142,9 +142,7 @@ export default function Home() {
           {categories.map((c, i) => (
             <Reveal key={c.slug} delay={(i % 3) * 0.08}>
               <Link href={`/oferta/${c.slug}`} className="group card flex items-center gap-4 p-4 transition duration-500 hover:-translate-y-1">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl transition duration-500 group-hover:rotate-[-6deg]" style={{ background: `linear-gradient(135deg, ${c.tone[0]}, ${c.tone[1]})` }}>
-                  <CategoryIcon icon={c.icon} className="h-8 w-8 text-navy" />
-                </span>
+                <Art category={c.slug} image={c.image} tint alt="" className="h-16 w-16 shrink-0 rounded-2xl transition duration-500 group-hover:rotate-[-6deg]" />
                 <span className="min-w-0">
                   <span className="block font-display text-lg font-bold text-navy">{c.name}</span>
                   <span className="block text-sm text-muted">{c.tagline}</span>

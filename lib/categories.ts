@@ -13,11 +13,16 @@ export type Category = {
   /** Kolory kafelka (gradient) - bez zdjec wyglada spojnie; zdjecie mozna dodac w public/images/kategorie/<slug>.webp */
   tone: [string, string];
   icon: "porcelain" | "bed" | "table" | "appliance" | "spray" | "garden";
+  /** Zdjecie kategorii (przykladowe z Unsplash - do podmiany na zdjecia ze sklepu). */
+  image?: string;
 };
+
+const unsplash = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=80`;
 
 export const categories: Category[] = [
   {
     slug: "porcelana",
+    image: unsplash("1596381302286-65d0324b7a31"),
     name: "Porcelana",
     tagline: "Zastawy, kubki i wazy w unikatowych wzorach",
     intro:
@@ -29,6 +34,7 @@ export const categories: Category[] = [
   },
   {
     slug: "posciele",
+    image: unsplash("1674475762498-75310193b4f4"),
     name: "Pościele",
     tagline: "Pościel, koce i poduszki na każdą porę roku",
     intro:
@@ -40,6 +46,7 @@ export const categories: Category[] = [
   },
   {
     slug: "obrusy",
+    image: unsplash("1558535284-3ade92aa58d4"),
     name: "Obrusy",
     tagline: "Do kuchni, jadalni i na taras",
     intro:
@@ -51,6 +58,7 @@ export const categories: Category[] = [
   },
   {
     slug: "agd",
+    image: unsplash("1650940925927-f4a30c930a4d"),
     name: "AGD",
     tagline: "Sprawdzony sprzęt, który posłuży latami",
     intro:
@@ -62,6 +70,7 @@ export const categories: Category[] = [
   },
   {
     slug: "chemia",
+    image: unsplash("1626806819282-2c1dc01a5e0c"),
     name: "Chemia",
     tagline: "Chemia z Niemiec i Włoch oraz profesjonalna",
     intro:
@@ -93,6 +102,7 @@ export const categories: Category[] = [
   },
   {
     slug: "dom-i-ogrod",
+    image: unsplash("1485955900006-10f4d324d411"),
     name: "Dom i ogród",
     tagline: "Ziemia ogrodnicza, doniczki, słoiki i zakrętki",
     intro:

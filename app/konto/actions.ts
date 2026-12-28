@@ -169,3 +169,22 @@ export async function me() {
   const u = await currentUser();
   return u ? { name: u.name, email: u.email, phone: u.phone, address: u.address } : null;
 }
+
+/**
+ * Potwierdzenie e-maila przyciskiem (nie samym otwarciem linku): skanery poczty (Gmail, antywirusy)
+ * otwieraja linki z maili, ale nie wysylaja formularzy - wiec nie zuzyja linku za klienta.
+ */
+export async function confirmEmail(_: FormState, f: FormData): Promise<FormState> {
+  const userId = await consumeToken(str(f, "token"), "verify");
+  if (!userId) {
+    const u = await currentUser();
+    if (u) redirect("/konto"); // juz potwierdzone i zalogowane (np. drugi klik)
+    return { error: "Link wygasł albo był już użyty. Spróbuj się zalogować – jeśli adres nie jest potwierdzony, wyślemy nowy link." };
+  }
+  await run("UPDATE users SET verified_at = ? WHERE id = ? AND verified_at IS NULL", [Date.now(), userId]);
+  await run("DELETE FROM tokens WHERE user_id = ? AND kind = ?", [userId, "verify"]);
+  // podpinamy zamowienia zlozone wczesniej bez konta na ten adres
+  await run("UPDATE orders SET user_id = ? WHERE user_id IS NULL AND email = (SELECT email FROM users WHERE id = ?)", [userId, userId]);
+  await startSession(userId);
+  redirect("/konto?potwierdzono=1");
+}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
@@ -7,6 +8,7 @@ import { getProducts } from "@/lib/catalog";
 import { CartDrawer } from "@/components/cart-drawer";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { AccountBadge, AccountLink } from "@/components/account-badge";
 import { site } from "@/lib/site";
 
 const body = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-body-src", display: "swap" });
@@ -49,7 +51,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         <CatalogProvider products={products}>
         <CartProvider>
-          <Header />
+          <Header
+            account={
+              <Suspense fallback={<AccountLink user={null} />}>
+                <AccountBadge />
+              </Suspense>
+            }
+          />
           <main id="tresc">{children}</main>
           <Footer />
           <CartDrawer />

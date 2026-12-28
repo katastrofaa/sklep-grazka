@@ -38,7 +38,7 @@ export default function OfferPage() {
           {categories.map((c, i) => (
             <Reveal key={c.slug} delay={(i % 3) * 0.08}>
               <Link href={`/oferta/${c.slug}`} className="group card block overflow-hidden p-2 transition duration-500 hover:-translate-y-1.5">
-                <Art category={c.slug} alt={c.name} className="aspect-[4/3] rounded-[1.1rem]" />
+                <Art category={c.slug} image={c.image} tint alt={c.name} className="aspect-[4/3] rounded-[1.1rem]" />
                 <div className="p-4">
                   <h2 className="font-display text-2xl font-bold text-navy">{c.name}</h2>
                   <p className="mt-1 text-muted">{c.tagline}</p>

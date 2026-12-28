@@ -29,7 +29,7 @@ export default async function CategoryPage({ params }: PageProps<"/oferta/[slug]
       <section className="container-x grid gap-10 lg:grid-cols-2">
         <Reveal>
           <div className="card overflow-hidden p-2">
-            <Art category={c.slug} alt={c.name} big className="aspect-[4/3] rounded-[1.25rem]" />
+            <Art category={c.slug} image={c.image} tint alt={c.name} big className="aspect-[4/3] rounded-[1.25rem]" />
           </div>
         </Reveal>
         <Reveal delay={0.1}>

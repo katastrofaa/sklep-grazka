@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Clock, Mail, Menu, Phone, ShoppingBag, UserRound, X } from "lucide-react";
+import { Clock, Mail, Menu, Phone, ShoppingBag, X } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useCart } from "./cart";
 import { site, tel } from "@/lib/site";
@@ -55,7 +55,8 @@ function Links({ path }: { path: string }) {
 
 const closeMenu = (set: (v: boolean) => void) => () => set(false);
 
-export function Header() {
+/** account: przycisk konta renderowany na serwerze (czyta sesje) i podany z layoutu. */
+export function Header({ account }: { account?: React.ReactNode }) {
   const cart = useCart();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -116,9 +117,7 @@ export function Header() {
               </Suspense>
             </nav>
             <div className="flex items-center gap-2">
-              <Link href="/konto" className="grid h-11 w-11 place-items-center rounded-full bg-white/70 text-navy ring-1 ring-navy/10 transition hover:bg-white hover:text-blue" aria-label="Moje konto" title="Moje konto">
-                <UserRound className="h-5 w-5" />
-              </Link>
+              {account}
               <motion.button
                 key={cart.bump}
                 initial={cart.bump ? { scale: 0.8 } : false}
