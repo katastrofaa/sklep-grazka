@@ -1,3 +1,4 @@
+import { dataPath } from "@/lib/data-dir";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
@@ -17,7 +18,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: parsed.error.issues[0]?.message ?? "Sprawdź formularz." }, { status: 400 });
   const { website: _bot, ...msg } = parsed.data;
-  const dir = path.join(process.cwd(), "data", "messages");
+  const dir = dataPath("messages");
   await mkdir(dir, { recursive: true });
   const at = new Date().toISOString();
   await writeFile(path.join(dir, at.replace(/[:.]/g, "-") + ".json"), JSON.stringify({ at, ...msg }, null, 2));

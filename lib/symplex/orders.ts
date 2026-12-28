@@ -1,4 +1,5 @@
 import "server-only";
+import { DATA_DIR } from "../data-dir";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { insertOrder } from "../orders";
@@ -25,7 +26,7 @@ export type StoredOrder = {
   note?: string;
 };
 
-const DATA = path.join(process.cwd(), "data");
+const DATA = DATA_DIR;
 const csvCell = (v: string | number) => {
   const s = String(v);
   return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;

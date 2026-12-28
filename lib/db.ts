@@ -1,4 +1,5 @@
 import "server-only";
+import { dataPath } from "@/lib/data-dir";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -8,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
  * Konta, sesje, jednorazowe linki (potwierdzenie e-maila, reset hasla), zamowienia i historia ich statusow.
  * Kopia zapasowa = skopiowanie pliku data/sklep.db (np. raz dziennie cronem).
  */
-const FILE = process.env.DB_FILE ?? path.join(process.cwd(), "data", "sklep.db");
+const FILE = process.env.DB_FILE ?? dataPath("sklep.db");
 
 const g = globalThis as unknown as { __grazkaDb?: DatabaseSync };
 

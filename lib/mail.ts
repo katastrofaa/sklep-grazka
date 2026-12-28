@@ -1,4 +1,5 @@
 import "server-only";
+import { dataPath } from "@/lib/data-dir";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
@@ -46,7 +47,7 @@ export async function sendMail(m: Mail) {
     await t.sendMail({ from: process.env.MAIL_FROM ?? `${site.fullName} <${site.email}>`, replyTo: site.email, ...m });
     return;
   }
-  const dir = path.join(process.cwd(), "data", "mail-outbox");
+  const dir = dataPath("mail-outbox");
   await mkdir(dir, { recursive: true });
   const name = `${Date.now()}-${m.to.replace(/[^a-z0-9]+/gi, "_")}`;
   await writeFile(path.join(dir, name + ".txt"), `Do: ${m.to}\nTemat: ${m.subject}\n\n${m.text}`);

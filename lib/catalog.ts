@@ -1,5 +1,6 @@
 import "server-only";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { dataPath } from "@/lib/data-dir";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { sampleProducts, type Product } from "./products";
@@ -9,8 +10,8 @@ import type { Extra } from "./symplex/towary";
  * Katalog czytany z data/products.json w czasie dzialania sklepu (nie przy budowaniu),
  * wiec synchronizacja z Small Business zmienia ceny i stany bez przebudowy strony.
  */
-const FILE = path.join(process.cwd(), "data", "products.json");
-const EXTRA = path.join(process.cwd(), "data", "symplex", "opisy.json");
+const FILE = dataPath("products.json");
+const EXTRA = dataPath("symplex", "opisy.json");
 export const CATALOG_TAG = "catalog";
 
 /** Towary zapisane z Small Business (pusta lista = jeszcze nie bylo synchronizacji). */
@@ -42,6 +43,7 @@ export async function readExtra(): Promise<Extra> {
 
 /** Zapis atomowy: najpierw plik tymczasowy, potem podmiana - sklep nigdy nie czyta polowy pliku. */
 export async function saveCatalog(list: Product[]) {
+  await mkdir(path.dirname(FILE), { recursive: true });
   const tmp = FILE + ".tmp";
   await writeFile(tmp, JSON.stringify(list, null, 2));
   await rename(tmp, FILE);
