@@ -7,9 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "symplex:import": "node scripts/symplex-import.ts"
+    "symplex:import": "node --env-file-if-exists=.env.local scripts/symplex-import.ts"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "16.5.3",

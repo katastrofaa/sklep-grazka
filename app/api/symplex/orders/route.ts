@@ -8,6 +8,6 @@ import { ordersSince } from "@/lib/orders";
 export async function GET(req: Request) {
   if (!allowed(req)) return Response.json({ error: "Brak dostępu." }, { status: 401 });
   const since = new URL(req.url).searchParams.get("since") ?? "";
-  const orders = ordersSince(since).map(({ liveStatus, carrier, tracking, updatedAt, userId: _u, ...o }) => ({ ...o, status: liveStatus, carrier, tracking, updatedAt }));
+  const orders = (await ordersSince(since)).map(({ liveStatus, carrier, tracking, updatedAt, userId: _u, ...o }) => ({ ...o, status: liveStatus, carrier, tracking, updatedAt }));
   return Response.json({ orders });
 }

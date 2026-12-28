@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { db } from "./db";
+import { get, run } from "./db";
 
 /**
  * Konta klientow: haslo (scrypt), sesja w ciasteczku httpOnly (w bazie tylko skrot tokenu),
@@ -51,20 +51,18 @@ export async function checkPassword(pw: string, stored: string) {
 /** Stale porownanie czasu, gdy konta nie ma (nie zdradzamy, czy e-mail jest zarejestrowany). */
 const DUMMY = "scrypt$" + "00".repeat(16) + "$" + "00".repeat(64);
 
-export function findByEmail(email: string) {
-  return db().prepare("SELECT * FROM users WHERE email = ?").get(normEmail(email)) as Row | undefined;
+export async function findByEmail(email: string) {
+  return (await get("SELECT * FROM users WHERE email = ?", [normEmail(email)])) as Row | undefined;
 }
 
 export async function createUser(input: { email: string; name: string; phone?: string; password: string }) {
   const id = randomUUID();
-  db()
-    .prepare("INSERT INTO users (id, email, name, phone, pass_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(id, normEmail(input.email), input.name.trim(), input.phone?.trim() ?? "", await hashPassword(input.password), Date.now());
+  await run("INSERT INTO users (id, email, name, phone, pass_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)", [id, normEmail(input.email), input.name.trim(), input.phone?.trim() ?? "", await hashPassword(input.password), Date.now()]);
   return id;
 }
 
 export async function verifyLogin(email: string, password: string) {
-  const row = findByEmail(email);
+  const row = await findByEmail(email);
   const ok = await checkPassword(password, row?.pass_hash ?? DUMMY);
   return ok && row ? { id: row.id, email: row.email, name: row.name, verified: !!row.verified_at } : null;
 }
@@ -72,8 +70,8 @@ export async function verifyLogin(email: string, password: string) {
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expires = Date.now() + SESSION_DAYS * 864e5;
-  db().prepare("INSERT INTO sessions (id_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)").run(sha(token), userId, expires, Date.now());
-  db().prepare("DELETE FROM sessions WHERE expires_at < ?").run(Date.now());
+  await run("INSERT INTO sessions (id_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)", [sha(token), userId, expires, Date.now()]);
+  await run("DELETE FROM sessions WHERE expires_at < ?", [Date.now()]);
   (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -86,14 +84,14 @@ export async function startSession(userId: string) {
 export async function endSession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  if (token) db().prepare("DELETE FROM sessions WHERE id_hash = ?").run(sha(token));
+  if (token) await run("DELETE FROM sessions WHERE id_hash = ?", [sha(token)]);
   jar.delete(COOKIE);
 }
 
 /** Wylogowanie z innych urzadzen (po zmianie lub resecie hasla). */
 export async function endOtherSessions(userId: string) {
   const token = (await cookies()).get(COOKIE)?.value;
-  db().prepare("DELETE FROM sessions WHERE user_id = ? AND id_hash != ?").run(userId, token ? sha(token) : "");
+  await run("DELETE FROM sessions WHERE user_id = ? AND id_hash != ?", [userId, token ? sha(token) : ""]);
 }
 
 /** Biezacy uzytkownik albo null. Czyta ciasteczko - komponent musi byc w <Suspense>. */
@@ -102,9 +100,7 @@ export async function currentUser(): Promise<User | null> {
   // odczyt z bazy i zegara tylko w czasie zapytania (nie w statycznej powloce)
   await io();
   if (!token) return null;
-  const row = db()
-    .prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ? AND u.verified_at IS NOT NULL")
-    .get(sha(token), Date.now()) as Row | undefined;
+  const row = (await get("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ? AND u.verified_at IS NOT NULL", [sha(token), Date.now()])) as Row | undefined;
   return row ? toUser(row) : null;
 }
 
@@ -122,20 +118,22 @@ export async function requireAdmin() {
 }
 
 /** Jednorazowy link: zwraca token do wstawienia w adres. W bazie tylko skrot. */
-export function issueToken(userId: string, kind: "verify" | "reset", hours: number) {
+export async function issueToken(userId: string, kind: "verify" | "reset", hours: number) {
   const token = randomBytes(32).toString("base64url");
-  db().prepare("DELETE FROM tokens WHERE user_id = ? AND kind = ?").run(userId, kind);
-  db().prepare("INSERT INTO tokens (hash, user_id, kind, expires_at) VALUES (?, ?, ?, ?)").run(sha(token), userId, kind, Date.now() + hours * 36e5);
+  // reset hasla: wazny tylko najnowszy link; potwierdzenie e-maila: wczesniejsze linki dzialaja dalej (sprzatamy przeterminowane)
+  if (kind === "reset") await run("DELETE FROM tokens WHERE user_id = ? AND kind = ?", [userId, kind]);
+  else await run("DELETE FROM tokens WHERE user_id = ? AND kind = ? AND expires_at < ?", [userId, kind, Date.now()]);
+  await run("INSERT INTO tokens (hash, user_id, kind, expires_at) VALUES (?, ?, ?, ?)", [sha(token), userId, kind, Date.now() + hours * 36e5]);
   return token;
 }
 
 /** Zuzywa link (dziala raz). Zwraca id uzytkownika albo null. */
-export function consumeToken(token: string, kind: "verify" | "reset") {
-  const row = db().prepare("SELECT user_id, expires_at FROM tokens WHERE hash = ? AND kind = ?").get(sha(token), kind) as
+export async function consumeToken(token: string, kind: "verify" | "reset") {
+  const row = (await get("SELECT user_id, expires_at FROM tokens WHERE hash = ? AND kind = ?", [sha(token), kind])) as
     | { user_id: string; expires_at: number }
     | undefined;
   if (!row) return null;
-  db().prepare("DELETE FROM tokens WHERE hash = ?").run(sha(token));
+  await run("DELETE FROM tokens WHERE hash = ?", [sha(token)]);
   return row.expires_at > Date.now() ? row.user_id : null;
 }
 

@@ -1,12 +1,8 @@
 import "server-only";
-import { DATA_DIR } from "../data-dir";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { insertOrder } from "../orders";
 
 /**
- * Zamowienie zapisane przez sklep. Trafia do bazy (data/sklep.db) oraz do kolejki
- * data/symplex/out/ w formacie CSV + XML, ktory odbiera Small Business (patrz README.md (sekcja Symplex)):
+ * Zamowienie zapisane przez sklep. Trafia do bazy; w formacie CSV + XML odbiera je Small Business (patrz README.md (sekcja Symplex)):
  * - recznie: import pliku w SB albo przepisanie jako "Zamowienie od odbiorcy",
  * - automatycznie: program synchronizacji (scripts/windows) albo integrator (np. Sellasist) przez API /api/symplex/orders.
  */
@@ -26,7 +22,6 @@ export type StoredOrder = {
   note?: string;
 };
 
-const DATA = DATA_DIR;
 const csvCell = (v: string | number) => {
   const s = String(v);
   return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -65,12 +60,9 @@ ${lines}
 `;
 }
 
-/** Zapis zamowienia: baza (konto, sledzenie, panel) + pliki CSV/XML dla Small Business. */
+/** Zapis zamowienia w bazie. Pliki CSV/XML dla Small Business generuje na zadanie /api/symplex/orders/<numer>. */
 export async function saveOrder(o: StoredOrder, userId: string | null = null) {
-  insertOrder(o, userId);
-  await mkdir(path.join(DATA, "symplex", "out"), { recursive: true });
-  await writeFile(path.join(DATA, "symplex", "out", o.number + ".csv"), orderCsv(o));
-  await writeFile(path.join(DATA, "symplex", "out", o.number + ".xml"), orderXml(o));
+  await insertOrder(o, userId);
 }
 
 /** Numer zamowienia: GR-RRMMDD-XXXX (czytelny przez telefon). */

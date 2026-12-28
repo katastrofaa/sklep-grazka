@@ -30,10 +30,10 @@ export async function changeOrder(_: FormState, f: FormData): Promise<FormState>
   });
   if (!p.success) return { error: p.error.issues[0]?.message ?? "Sprawdź dane." };
   const d = p.data;
-  if (d.status === "wyslane" && !d.tracking && !getOrder(d.number)?.tracking) return { error: "Przy statusie „Wysłane” wpisz numer przesyłki." };
+  if (d.status === "wyslane" && !d.tracking && !(await getOrder(d.number))?.tracking) return { error: "Przy statusie „Wysłane” wpisz numer przesyłki." };
   const carrier = d.tracking ? d.carrier || "inpost" : null;
-  const changed = updateOrder(d.number, { status: d.status, note: d.note, carrier, tracking: d.tracking || null });
-  const o = getOrder(d.number)!;
+  const changed = await updateOrder(d.number, { status: d.status, note: d.note, carrier, tracking: d.tracking || null });
+  const o = (await getOrder(d.number))!;
   if (d.notify && (changed || d.note)) await mailStatus(o, d.status, { carrier: o.carrier, tracking: o.tracking, note: d.note, hasAccount: !!o.userId });
   revalidatePath(`/panel/${d.number}`);
   return { ok: changed ? (d.notify ? "Zapisano i wysłano mail do klienta." : "Zapisano.") : "Zapisano (status bez zmian)." };

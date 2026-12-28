@@ -24,12 +24,12 @@ export default function PanelOrderPage({ params }: PageProps<"/panel/[number]">)
 
 async function Order({ params }: { params: PageProps<"/panel/[number]">["params"] }) {
   await requireAdmin();
-  const o = getOrder((await params).number);
+  const o = await getOrder((await params).number);
   if (!o) notFound();
   return (
     <div className="space-y-6">
       <ChangeForm number={o.number} status={o.liveStatus} carrier={o.carrier} tracking={o.tracking} shippingId={o.shipping.id} email={o.customer.email} note={o.note} />
-      <OrderDetails o={o} events={eventsOf(o.number)} />
+      <OrderDetails o={o} events={await eventsOf(o.number)} />
     </div>
   );
 }

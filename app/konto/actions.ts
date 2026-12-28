@@ -18,7 +18,7 @@ import {
   tooMany,
   verifyLogin,
 } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { run } from "@/lib/db";
 import { guestPath } from "@/lib/guest-link";
 import { layout, sendMail, siteUrl } from "@/lib/mail";
 import { findForGuest } from "@/lib/orders";
@@ -32,7 +32,7 @@ const password = z.string().min(8, "Hasło musi mieć co najmniej 8 znaków.").m
 const safeNext = (s: string) => (s.startsWith("/") && !s.startsWith("//") && !s.startsWith("/\\") ? s : "/konto");
 
 async function sendVerify(userId: string, email: string, name: string) {
-  const token = issueToken(userId, "verify", 48);
+  const token = await issueToken(userId, "verify", 48);
   const { text, html } = layout({
     title: `Witaj, ${name}!`,
     lines: ["Dziękujemy za założenie konta w sklepie Grażka.", "Potwierdź adres e-mail – wtedy w koncie zobaczysz też zamówienia złożone wcześniej na ten adres. Link działa 48 godzin."],
@@ -52,7 +52,7 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
   if (tooMany("reg:" + (await ip()), 5, 3_600_000)) return { error: "Za dużo prób. Spróbuj za godzinę." };
   const p = Register.safeParse({ name: str(f, "name"), email: str(f, "email"), password: String(f.get("password") ?? ""), terms: f.get("terms") });
   if (!p.success) return { error: p.error.issues[0]?.message };
-  if (findByEmail(p.data.email)) return { error: "Konto z tym adresem już istnieje. Zaloguj się albo zresetuj hasło." };
+  if (await findByEmail(p.data.email)) return { error: "Konto z tym adresem już istnieje. Zaloguj się albo zresetuj hasło." };
   const id = await createUser(p.data);
   await sendVerify(id, p.data.email.toLowerCase(), p.data.name).catch((e) => console.error("mail weryfikacji:", e));
   // logowanie dopiero po kliknieciu linku z maila
@@ -86,9 +86,9 @@ export async function requestReset(_: FormState, f: FormData): Promise<FormState
   const done = { ok: "Jeśli konto z tym adresem istnieje, wysłaliśmy link do ustawienia nowego hasła. Link działa 1 godzinę." };
   if (!z.email().safeParse(email).success) return { error: "Podaj poprawny adres e-mail." };
   if (tooMany("reset:" + (await ip()), 5, 3_600_000) || tooMany("reset:" + email, 3, 3_600_000)) return done;
-  const row = findByEmail(email);
+  const row = await findByEmail(email);
   if (row) {
-    const token = issueToken(row.id, "reset", 1);
+    const token = await issueToken(row.id, "reset", 1);
     const { text, html } = layout({
       title: "Nowe hasło do konta",
       lines: ["Ktoś (mamy nadzieję, że Ty) poprosił o zmianę hasła do konta w sklepie Grażka.", "Jeśli to nie Ty – zignoruj tę wiadomość, hasło się nie zmieni."],
@@ -103,12 +103,12 @@ export async function setNewPassword(_: FormState, f: FormData): Promise<FormSta
   const p = password.safeParse(String(f.get("password") ?? ""));
   if (!p.success) return { error: p.error.issues[0]?.message };
   if (f.get("password") !== f.get("password2")) return { error: "Hasła nie są takie same." };
-  const userId = consumeToken(str(f, "token"), "reset");
+  const userId = await consumeToken(str(f, "token"), "reset");
   if (!userId) return { error: "Link wygasł albo był już użyty. Poproś o nowy." };
-  db().prepare("UPDATE users SET pass_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?").run(await hashPassword(p.data), Date.now(), userId);
+  await run("UPDATE users SET pass_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?", [await hashPassword(p.data), Date.now(), userId]);
   // link z maila potwierdza tez adres - podpinamy zamowienia zlozone bez konta
-  db().prepare("UPDATE orders SET user_id = ? WHERE user_id IS NULL AND email = (SELECT email FROM users WHERE id = ?)").run(userId, userId);
-  db().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  await run("UPDATE orders SET user_id = ? WHERE user_id IS NULL AND email = (SELECT email FROM users WHERE id = ?)", [userId, userId]);
+  await run("DELETE FROM sessions WHERE user_id = ?", [userId]);
   await startSession(userId);
   redirect("/konto?haslo=1");
 }
@@ -129,34 +129,37 @@ export async function saveProfile(_: FormState, f: FormData): Promise<FormState>
   const p = Profile.safeParse(Object.fromEntries(["name", "phone", "street", "postal", "city", "locker", "company", "nip"].map((k) => [k, str(f, k).replace(k === "nip" ? /[\s-]/g : /^$/, "")])));
   if (!p.success) return { error: p.error.issues[0]?.message };
   const { name, phone, ...address } = p.data;
-  db().prepare("UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?").run(name, phone, JSON.stringify({ ...address, locker: address.locker.toUpperCase() }), u.id);
+  await run("UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?", [name, phone, JSON.stringify({ ...address, locker: address.locker.toUpperCase() }), u.id]);
   return { ok: "Zapisano. Dane uzupełnią się same przy następnym zamówieniu." };
 }
 
 export async function changePassword(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser();
-  const row = findByEmail(u.email)!;
+  const row = (await findByEmail(u.email))!;
   if (!(await checkPassword(String(f.get("current") ?? ""), row.pass_hash))) return { error: "Obecne hasło jest nieprawidłowe." };
   const p = password.safeParse(String(f.get("password") ?? ""));
   if (!p.success) return { error: p.error.issues[0]?.message };
-  db().prepare("UPDATE users SET pass_hash = ? WHERE id = ?").run(await hashPassword(p.data), u.id);
+  await run("UPDATE users SET pass_hash = ? WHERE id = ?", [await hashPassword(p.data), u.id]);
   await endOtherSessions(u.id);
   return { ok: "Hasło zmienione. Wylogowaliśmy Cię z innych urządzeń." };
 }
 
 export async function deleteAccount(_: FormState, f: FormData): Promise<FormState> {
   const u = await requireUser();
-  const row = findByEmail(u.email)!;
+  const row = (await findByEmail(u.email))!;
   if (!(await checkPassword(String(f.get("password") ?? ""), row.pass_hash))) return { error: "Nieprawidłowe hasło." };
   // zamowienia zostaja (obowiazek ksiegowy), ale bez powiazania z kontem
-  db().prepare("DELETE FROM users WHERE id = ?").run(u.id);
+  await run("UPDATE orders SET user_id = NULL WHERE user_id = ?", [u.id]);
+  await run("DELETE FROM sessions WHERE user_id = ?", [u.id]);
+  await run("DELETE FROM tokens WHERE user_id = ?", [u.id]);
+  await run("DELETE FROM users WHERE id = ?", [u.id]);
   await endSession();
   redirect("/?konto-usuniete=1");
 }
 
 export async function trackGuest(_: FormState, f: FormData): Promise<FormState> {
   if (tooMany("track:" + (await ip()), 15, 600_000)) return { error: "Za dużo prób. Spróbuj za kilka minut." };
-  const o = findForGuest(str(f, "number"), str(f, "email"));
+  const o = await findForGuest(str(f, "number"), str(f, "email"));
   if (!o) return { error: "Nie znaleźliśmy zamówienia o tym numerze i adresie e-mail." };
   redirect(guestPath(o.number));
 }

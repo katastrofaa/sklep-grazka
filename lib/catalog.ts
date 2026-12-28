@@ -1,22 +1,32 @@
 import "server-only";
-import { dataPath } from "@/lib/data-dir";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { get, run } from "./db";
 import { cacheLife, cacheTag } from "next/cache";
 import { sampleProducts, type Product } from "./products";
 import type { Extra } from "./symplex/towary";
 
 /**
- * Katalog czytany z data/products.json w czasie dzialania sklepu (nie przy budowaniu),
+ * Katalog czytany z bazy (tabela kv, klucz "products") w czasie dzialania sklepu (nie przy budowaniu),
  * wiec synchronizacja z Small Business zmienia ceny i stany bez przebudowy strony.
  */
-const FILE = dataPath("products.json");
-const EXTRA = dataPath("symplex", "opisy.json");
+/** Pliki w repo - uzywane, dopoki w bazie nie ma katalogu (np. po recznym imporcie npm run symplex:import). */
+const FILE = path.join(process.cwd(), "data", "products.json");
+const EXTRA = path.join(process.cwd(), "data", "symplex", "opisy.json");
+
+async function kv<T>(key: string, file: string, empty: string): Promise<T> {
+  // bez bazy (np. brak zmiennych Turso przy budowaniu) - plik z repo albo produkty przykladowe
+  const row = await get<{ value: string }>("SELECT value FROM kv WHERE key = ?", [key]).catch((e) => {
+    console.error("katalog z bazy:", e instanceof Error ? e.message : e);
+    return undefined;
+  });
+  return JSON.parse(row?.value ?? (await readFile(file, "utf8").catch(() => empty))) as T;
+}
 export const CATALOG_TAG = "catalog";
 
 /** Towary zapisane z Small Business (pusta lista = jeszcze nie bylo synchronizacji). */
 export async function readSaved(): Promise<Product[]> {
-  return JSON.parse(await readFile(FILE, "utf8").catch(() => "[]")) as Product[];
+  return kv<Product[]>("products", FILE, "[]");
 }
 
 /** Bez pamieci podrecznej - do liczenia zamowien (zawsze aktualne ceny i stany). */
@@ -38,13 +48,10 @@ export async function getProduct(slug: string) {
 }
 
 export async function readExtra(): Promise<Extra> {
-  return JSON.parse(await readFile(EXTRA, "utf8").catch(() => "{}")) as Extra;
+  return kv<Extra>("opisy", EXTRA, "{}");
 }
 
-/** Zapis atomowy: najpierw plik tymczasowy, potem podmiana - sklep nigdy nie czyta polowy pliku. */
+/** Zapis calego katalogu jednym zapytaniem - sklep nigdy nie widzi polowy listy. */
 export async function saveCatalog(list: Product[]) {
-  await mkdir(path.dirname(FILE), { recursive: true });
-  const tmp = FILE + ".tmp";
-  await writeFile(tmp, JSON.stringify(list, null, 2));
-  await rename(tmp, FILE);
+  await run("INSERT INTO kv (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at", ["products", JSON.stringify(list), new Date().toISOString()]);
 }

@@ -34,7 +34,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/konto">["
   const u = await requireUser();
   const sp = await searchParams;
   const notice = Object.keys(NOTICES).find((k) => sp[k] || sp.link === k);
-  const orders = ordersOf(u);
+  const orders = await ordersOf(u);
   const a = u.address;
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">

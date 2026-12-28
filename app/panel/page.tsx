@@ -29,8 +29,8 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/panel">["sea
   const sp = await searchParams;
   const status = typeof sp.status === "string" ? sp.status : "";
   const q = typeof sp.q === "string" ? sp.q.slice(0, 60) : "";
-  const counts = countByStatus();
-  const orders = listOrders({ status, q });
+  const counts = await countByStatus();
+  const orders = await listOrders({ status, q });
   const chip = (s: string, label: string, n?: number) => (
     <Link key={s} href={s ? `/panel?status=${s}` : "/panel"} className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${status === s ? "bg-navy text-cream-50" : "bg-white/70 text-navy ring-1 ring-navy/10 hover:bg-white"}`}>
       {label} {n ? <span className={`rounded-full px-2 text-xs ${status === s ? "bg-cream text-navy" : "bg-cream"}`}>{n}</span> : null}

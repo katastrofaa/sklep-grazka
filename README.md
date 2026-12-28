@@ -17,16 +17,17 @@ npm run build && npm start
 | `ADMIN_EMAILS` | adresy z dostępem do `/panel` (po przecinku); konto musi mieć potwierdzony e-mail |
 | `SITE_URL` | adres sklepu do linków w mailach, np. `https://sklepgrazka-wroclaw.pl` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | wysyłka maili (np. skrzynka w domenie sklepu, port 465). Bez `SMTP_HOST` maile lądują w `data/mail-outbox/` |
-| `DB_FILE` | opcjonalnie inna ścieżka bazy (domyślnie `data/sklep.db`) |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | **wymagane na Vercelu**: baza Turso (libsql://…). Bez nich sklep używa lokalnego pliku `data/sklep.db` |
+| `DB_FILE` | opcjonalnie inna ścieżka lokalnej bazy (domyślnie `data/sklep.db`) |
 
 ## Gdzie co jest
 
 - `lib/site.ts`: dane firmy (adres, telefony, NIP, REGON, data regulaminu).
 - `lib/products.ts`: produkty przykładowe. Po imporcie z Symplex sklep bierze listę z `data/products.json`.
 - `lib/checkout.ts`: koszty dostawy i płatności, próg darmowej dostawy.
-- Baza `data/sklep.db` (SQLite wbudowany w Node 24): konta, sesje, zamówienia, historia statusów. **Kopia zapasowa = kopia tego pliku** (np. raz dziennie).
-- Eksport zamówień dla Symplex: `data/symplex/out/<nr>.csv` i `.xml`.
-- Wiadomości z formularza kontaktowego: `data/messages/`.
+- Baza (libSQL/SQLite): na Vercelu Turso, lokalnie i na VPS plik `data/sklep.db`. Trzyma konta, sesje, zamówienia z historią statusów, katalog z Symplex i wiadomości z formularza. Kopia zapasowa: w Turso z panelu (lub `turso db shell … .dump`), lokalnie kopia pliku.
+- Pliki zamówień dla Symplex (CSV/XML) sklep generuje z bazy: `GET /api/symplex/orders/<nr>?format=csv|xml`.
+- Wiadomości z formularza kontaktowego: tabela `messages` w bazie.
 
 ## Konta klientów i śledzenie
 

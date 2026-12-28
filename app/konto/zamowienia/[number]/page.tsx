@@ -23,7 +23,7 @@ export default function AccountOrderPage({ params }: PageProps<"/konto/zamowieni
 
 async function Order({ params }: { params: PageProps<"/konto/zamowienia/[number]">["params"] }) {
   const u = await requireUser();
-  const o = getOrder((await params).number);
+  const o = await getOrder((await params).number);
   if (!o || !canSee(u, o)) notFound();
-  return <OrderDetails o={o} events={eventsOf(o.number)} />;
+  return <OrderDetails o={o} events={await eventsOf(o.number)} />;
 }

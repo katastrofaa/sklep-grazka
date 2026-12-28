@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { all, get, run } from "./db";
 import type { User } from "./auth";
 import { normEmail } from "./auth";
 import { isStatus, type OrderStatus } from "./order-status";
@@ -26,9 +26,8 @@ const toRecord = (r: Row): OrderRecord => ({
   userId: r.user_id,
 });
 
-export function insertOrder(o: StoredOrder, userId: string | null) {
-  const d = db();
-  d.prepare("INSERT INTO orders (number, created_at, email, user_id, status, total, data, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+export async function insertOrder(o: StoredOrder, userId: string | null) {
+  await run("INSERT INTO orders (number, created_at, email, user_id, status, total, data, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
     o.number,
     o.createdAt,
     normEmail(o.customer.email),
@@ -37,21 +36,21 @@ export function insertOrder(o: StoredOrder, userId: string | null) {
     o.total,
     JSON.stringify(o),
     o.createdAt,
-  );
-  d.prepare("INSERT INTO order_events (number, at, status, note) VALUES (?, ?, ?, ?)").run(o.number, o.createdAt, "nowe", null);
+  ]);
+  await run("INSERT INTO order_events (number, at, status, note) VALUES (?, ?, ?, ?)", [o.number, o.createdAt, "nowe", null]);
 }
 
-export function getOrder(number: string) {
-  const r = db().prepare("SELECT * FROM orders WHERE number = ?").get(number) as Row | undefined;
+export async function getOrder(number: string) {
+  const r = (await get("SELECT * FROM orders WHERE number = ?", [number])) as Row | undefined;
   return r ? toRecord(r) : null;
 }
 
 /** Zamowienia konta: przypisane do konta albo zlozone bez logowania na ten sam (potwierdzony) e-mail. */
-export function ordersOf(user: User) {
+export async function ordersOf(user: User) {
   const rows = (
     user.verified
-      ? db().prepare("SELECT * FROM orders WHERE user_id = ? OR email = ? ORDER BY created_at DESC").all(user.id, user.email)
-      : db().prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC").all(user.id)
+      ? (await all("SELECT * FROM orders WHERE user_id = ? OR email = ? ORDER BY created_at DESC", [user.id, user.email]))
+      : (await all("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC", [user.id]))
   ) as Row[];
   return rows.map(toRecord);
 }
@@ -61,16 +60,16 @@ export function canSee(user: User, o: OrderRecord) {
 }
 
 /** Sledzenie bez konta: numer zamowienia + e-mail z zamowienia. */
-export function findForGuest(number: string, email: string) {
-  const o = getOrder(number.trim().toUpperCase());
+export async function findForGuest(number: string, email: string) {
+  const o = await getOrder(number.trim().toUpperCase());
   return o && normEmail(o.customer.email) === normEmail(email) ? o : null;
 }
 
-export function eventsOf(number: string) {
-  return db().prepare("SELECT at, status, note FROM order_events WHERE number = ? ORDER BY id").all(number) as OrderEvent[];
+export async function eventsOf(number: string) {
+  return (await all("SELECT at, status, note FROM order_events WHERE number = ? ORDER BY id", [number])) as OrderEvent[];
 }
 
-export function listOrders({ status, q, limit = 200 }: { status?: string; q?: string; limit?: number }) {
+export async function listOrders({ status, q, limit = 200 }: { status?: string; q?: string; limit?: number }) {
   const where: string[] = [];
   const args: (string | number)[] = [];
   if (status && isStatus(status)) {
@@ -83,36 +82,34 @@ export function listOrders({ status, q, limit = 200 }: { status?: string; q?: st
     args.push(like, like, like);
   }
   const sql = `SELECT * FROM orders ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT ?`;
-  return (db().prepare(sql).all(...args, limit) as Row[]).map(toRecord);
+  return ((await all(sql, [...args, limit])) as Row[]).map(toRecord);
 }
 
-export function ordersSince(since: string) {
-  return (db().prepare("SELECT * FROM orders WHERE created_at > ? ORDER BY created_at LIMIT 500").all(since) as Row[]).map(toRecord);
+export async function ordersSince(since: string) {
+  return ((await all("SELECT * FROM orders WHERE created_at > ? ORDER BY created_at LIMIT 500", [since])) as Row[]).map(toRecord);
 }
 
-export function countByStatus() {
-  const rows = db().prepare("SELECT status, COUNT(*) n FROM orders GROUP BY status").all() as { status: string; n: number }[];
+export async function countByStatus() {
+  const rows = (await all("SELECT status, COUNT(*) n FROM orders GROUP BY status", [])) as { status: string; n: number }[];
   return Object.fromEntries(rows.map((r) => [r.status, r.n])) as Partial<Record<OrderStatus, number>>;
 }
 
 /** Zmiana statusu i/lub numeru przesylki (panel sklepu). Zwraca true, gdy status sie zmienil. */
-export function updateOrder(number: string, change: { status: OrderStatus; note?: string; carrier?: string | null; tracking?: string | null }) {
+export async function updateOrder(number: string, change: { status: OrderStatus; note?: string; carrier?: string | null; tracking?: string | null }) {
   const now = new Date().toISOString();
-  const before = getOrder(number);
+  const before = await getOrder(number);
   if (!before) return false;
-  db().prepare("UPDATE orders SET status = ?, carrier = ?, tracking = ?, updated_at = ? WHERE number = ?").run(
-    change.status,
+  await run("UPDATE orders SET status = ?, carrier = ?, tracking = ?, updated_at = ? WHERE number = ?", [change.status,
     change.carrier === undefined ? before.carrier : change.carrier,
     change.tracking === undefined ? before.tracking : change.tracking,
     now,
-    number,
-  );
+    number,]);
   const changed = before.liveStatus !== change.status;
-  if (changed || change.note) db().prepare("INSERT INTO order_events (number, at, status, note) VALUES (?, ?, ?, ?)").run(number, now, change.status, change.note || null);
+  if (changed || change.note) (await run("INSERT INTO order_events (number, at, status, note) VALUES (?, ?, ?, ?)", [number, now, change.status, change.note || null]));
   return changed;
 }
 
 /** Po potwierdzeniu e-maila: zamowienia na ten adres zlozone bez logowania trafiaja na konto. */
-export function claimOrders(user: User) {
-  if (user.verified) db().prepare("UPDATE orders SET user_id = ? WHERE email = ? AND user_id IS NULL").run(user.id, user.email);
+export async function claimOrders(user: User) {
+  if (user.verified) (await run("UPDATE orders SET user_id = ? WHERE email = ? AND user_id IS NULL", [user.id, user.email]));
 }

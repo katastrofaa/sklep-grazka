@@ -32,7 +32,7 @@ async function Order({ params, searchParams }: Pick<PageProps<"/sledzenie/[numbe
   await io();
   // podpisany link z maila albo z formularza sledzenia (numer + e-mail)
   if (!checkOrderSig(number, typeof k === "string" ? k : null)) notFound();
-  const o = getOrder(number);
+  const o = await getOrder(number);
   if (!o) notFound();
-  return <OrderDetails o={o} events={eventsOf(o.number)} />;
+  return <OrderDetails o={o} events={await eventsOf(o.number)} />;
 }
