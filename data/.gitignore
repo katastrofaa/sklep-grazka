@@ -1,0 +1,9 @@
+orders/
+messages/
+symplex/in/*
+symplex/out/*
+!symplex/in/.gitkeep
+!symplex/out/.gitkeep
+sklep.db
+sklep.db-*
+mail-outbox/

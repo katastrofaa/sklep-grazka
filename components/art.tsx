@@ -1,0 +1,51 @@
+import Image from "next/image";
+import { BedDouble, CookingPot, Coffee, Flower2, SprayCan, UtensilsCrossed } from "lucide-react";
+import { categoryBySlug, type Category } from "@/lib/categories";
+
+const icons: Record<Category["icon"], typeof Coffee> = {
+  porcelain: Coffee,
+  bed: BedDouble,
+  table: UtensilsCrossed,
+  appliance: CookingPot,
+  spray: SprayCan,
+  garden: Flower2,
+};
+
+export function CategoryIcon({ icon, className }: { icon: Category["icon"]; className?: string }) {
+  const Icon = icons[icon];
+  return <Icon className={className} strokeWidth={1.5} aria-hidden />;
+}
+
+/**
+ * Obrazek produktu albo kategorii. Bez zdjecia: kafelek w kolorach kategorii z duza ikona i delikatnym wzorem,
+ * zeby sklep wygladal spojnie, zanim dojda zdjecia (public/images/produkty/<sku>.webp).
+ */
+export function Art({ category, image, alt, className = "", big = false }: { category: string; image?: string; alt: string; className?: string; big?: boolean }) {
+  const c = categoryBySlug(category);
+  const [a, b] = c?.tone ?? ["#f4e7ca", "#dbe7ee"];
+  return (
+    <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${a} 0%, ${b} 100%)` }}>
+      {image ? (
+        <Image src={image} alt={alt} fill sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"} className="object-cover" />
+      ) : (
+        <>
+          <svg className="absolute inset-0 h-full w-full opacity-[0.18] mix-blend-multiply" aria-hidden>
+            <defs>
+              <pattern id={`p-${category}`} width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+                <circle cx="2" cy="2" r="1.4" fill="#252959" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill={`url(#p-${category})`} />
+          </svg>
+          <div className="absolute -right-6 -bottom-8 h-2/3 w-2/3 rounded-full bg-white/35 blur-2xl" />
+          <div className="absolute inset-0 grid place-items-center">
+            <div className={`grid place-items-center rounded-[2rem] bg-white/55 shadow-[0_20px_40px_-20px_rgb(37_41_89/0.45)] ring-1 ring-white/70 backdrop-blur ${big ? "h-40 w-40" : "h-20 w-20"}`}>
+              {c && <CategoryIcon icon={c.icon} className={`text-navy ${big ? "h-20 w-20" : "h-10 w-10"}`} />}
+            </div>
+          </div>
+          <span className="sr-only">{alt}</span>
+        </>
+      )}
+    </div>
+  );
+}

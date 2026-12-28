@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sklep Grażka – strona i sklep internetowy
 
-## Getting Started
-
-First, run the development server:
+Next.js 16.5 (App Router, Cache Components), React 19, Tailwind CSS 4, motion.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Zmienne środowiskowe (`.env.local`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Zmienna | Opis |
+|---|---|
+| `SYMPLEX_TOKEN` | min. 24 znaki; klucz dla programu synchronizacji / integratora (`Authorization: Bearer …`) |
+| `AUTH_SECRET` | **wymagane na produkcji**, min. 32 losowe znaki; podpisuje linki do śledzenia zamówień bez konta |
+| `ADMIN_EMAILS` | adresy z dostępem do `/panel` (po przecinku); konto musi mieć potwierdzony e-mail |
+| `SITE_URL` | adres sklepu do linków w mailach, np. `https://sklepgrazka-wroclaw.pl` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | wysyłka maili (np. skrzynka w domenie sklepu, port 465). Bez `SMTP_HOST` maile lądują w `data/mail-outbox/` |
+| `DB_FILE` | opcjonalnie inna ścieżka bazy (domyślnie `data/sklep.db`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Gdzie co jest
 
-## Learn More
+- `lib/site.ts`: dane firmy (adres, telefony, NIP, REGON, data regulaminu).
+- `lib/products.ts`: produkty przykładowe. Po imporcie z Symplex sklep bierze listę z `data/products.json`.
+- `lib/checkout.ts`: koszty dostawy i płatności, próg darmowej dostawy.
+- Baza `data/sklep.db` (SQLite wbudowany w Node 24): konta, sesje, zamówienia, historia statusów. **Kopia zapasowa = kopia tego pliku** (np. raz dziennie).
+- Eksport zamówień dla Symplex: `data/symplex/out/<nr>.csv` i `.xml`.
+- Wiadomości z formularza kontaktowego: `data/messages/`.
 
-To learn more about Next.js, take a look at the following resources:
+## Konta klientów i śledzenie
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `/konto`: rejestracja (e-mail + hasło), potwierdzenie e-maila, reset hasła, lista zamówień, zapisane dane (uzupełniają formularz zamówienia), zmiana hasła, usunięcie konta.
+- Zakupy bez konta dalej działają. Po potwierdzeniu e-maila zamówienia złożone wcześniej na ten adres pojawiają się w koncie.
+- `/sledzenie`: numer zamówienia + e-mail → status (link z maila otwiera go od razu).
+- `/panel` (dla `ADMIN_EMAILS`): lista zamówień z filtrami, zmiana statusu, numer przesyłki InPost/DPD, wiadomość dla klienta, mail o zmianie statusu.
+- Status paczki InPost pobierany na żywo z publicznego API InPost (bez klucza, odświeżany co ~10 min).
+- Maile: potwierdzenie konta, reset hasła, przyjęcie zamówienia, zmiana statusu (w realizacji, gotowe do odbioru, wysłane z numerem przesyłki, anulowane).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Symplex Small Business (wersja darmowa)
 
-## Deploy on Vercel
+Towary łączą się przez **kod towaru w SB = `sku` w sklepie**. Sklep czyta katalog z `data/products.json` w czasie działania, więc nowe ceny i stany widać od razu, bez przebudowy.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Program synchronizacji na komputerze w sklepie (`scripts/windows`)
+1. Na serwerze ustaw `SYMPLEX_TOKEN` (np. `openssl rand -hex 24`) i zrestartuj sklep.
+2. Skopiuj folder `scripts/windows` na komputer z Small Business, np. do `C:\Grazka\sync`.
+3. Prawy przycisk na `zainstaluj.ps1` → „Uruchom za pomocą programu PowerShell”. Podaj adres sklepu, klucz i foldery.
+4. Harmonogram zadań Windows uruchamia `grazka-sync.ps1` co 5 minut:
+   - nowe zamówienia → `C:\Grazka\zamowienia\<nr>.csv` i `.xml` + powiadomienie w rogu ekranu,
+   - gdy plik `C:\Grazka\eksport\towary.csv` (eksport kartoteki z SB) się zmieni → wysyłka cen i stanów do sklepu.
+5. Dziennik: `grazka-sync.log` obok skryptu. Wyłączenie: `odinstaluj.ps1`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Zabezpieczenia: bez klucza trasy zwracają 401; plik z mniej niż połową dotychczasowych towarów jest odrzucany (`?force=1` wymusza); towaru ze stanem 0 nie da się zamówić; ten sam kod towaru zachowuje adres strony.
+
+### API (nagłówek `Authorization: Bearer <SYMPLEX_TOKEN>`)
+- `GET /api/symplex/orders?since=<ISO>`: lista zamówień,
+- `GET /api/symplex/orders/<nr>?format=csv|xml`: plik zamówienia do importu w SB,
+- `POST /api/symplex/products`: treść = CSV z kartoteki (kolumny: kod, nazwa, cena brutto, VAT, stan, jm, EAN, grupa; UTF-8 albo Windows-1250).
+
+Ręcznie: `npm run symplex:import -- plik.csv`. Opisy, zdjęcia i kategorie, których nie ma w SB: `data/symplex/opisy.json` (klucz = kod towaru).
+
+Faktury VAT (z KSeF) i etykiety kurierskie wystawia się w SB na podstawie zamówienia.
