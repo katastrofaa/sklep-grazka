@@ -66,7 +66,7 @@ export async function createUser(input: { email: string; name: string; phone?: s
 export async function verifyLogin(email: string, password: string) {
   const row = findByEmail(email);
   const ok = await checkPassword(password, row?.pass_hash ?? DUMMY);
-  return ok && row ? row.id : null;
+  return ok && row ? { id: row.id, email: row.email, name: row.name, verified: !!row.verified_at } : null;
 }
 
 export async function startSession(userId: string) {
@@ -103,7 +103,7 @@ export async function currentUser(): Promise<User | null> {
   await io();
   if (!token) return null;
   const row = db()
-    .prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ?")
+    .prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ? AND s.expires_at > ? AND u.verified_at IS NOT NULL")
     .get(sha(token), Date.now()) as Row | undefined;
   return row ? toUser(row) : null;
 }

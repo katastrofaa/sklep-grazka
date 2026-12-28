@@ -54,5 +54,18 @@ export async function sendMail(m: Mail) {
   if (m.html) await writeFile(path.join(dir, name + ".html"), m.html);
 }
 
-/** Bazowy adres do linkow w mailach (na serwerze ustaw SITE_URL, lokalnie http://localhost:3000). */
-export const siteUrl = () => (process.env.SITE_URL ?? site.url).replace(/\/$/, "");
+/**
+ * Bazowy adres do linkow w mailach.
+ * 1. SITE_URL (np. https://sklepgrazka-wroclaw.pl) - ale localhost tylko w trybie dev,
+ * 2. na Vercelu: adres projektu nadany przez Vercel (VERCEL_PROJECT_PRODUCTION_URL, ustawiany automatycznie),
+ * 3. adres sklepu z lib/site.ts.
+ * Nie bierzemy adresu z naglowka Host zapytania - ktos moglby podstawic swoja domene w linku resetu hasla.
+ */
+export function siteUrl() {
+  const env = process.env.SITE_URL?.trim();
+  const local = !!env && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(env);
+  if (env && (!local || process.env.NODE_ENV !== "production")) return env.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  if (vercel) return "https://" + vercel.replace(/\/$/, "");
+  return site.url.replace(/\/$/, "");
+}

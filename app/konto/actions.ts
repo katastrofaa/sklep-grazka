@@ -54,31 +54,31 @@ export async function register(_: FormState, f: FormData): Promise<FormState> {
   if (!p.success) return { error: p.error.issues[0]?.message };
   if (findByEmail(p.data.email)) return { error: "Konto z tym adresem już istnieje. Zaloguj się albo zresetuj hasło." };
   const id = await createUser(p.data);
-  await startSession(id);
   await sendVerify(id, p.data.email.toLowerCase(), p.data.name).catch((e) => console.error("mail weryfikacji:", e));
-  redirect("/konto?witaj=1");
+  // logowanie dopiero po kliknieciu linku z maila
+  redirect("/konto/logowanie?potwierdz=1");
 }
 
 export async function login(_: FormState, f: FormData): Promise<FormState> {
   const email = str(f, "email").toLowerCase();
   if (tooMany("login:" + (await ip()), 20, 900_000) || tooMany("login:" + email, 8, 900_000)) return { error: "Za dużo prób logowania. Odczekaj 15 minut albo zresetuj hasło." };
-  const id = await verifyLogin(email, String(f.get("password") ?? ""));
-  if (!id) return { error: "Nieprawidłowy e-mail lub hasło." };
-  await startSession(id);
+  const u = await verifyLogin(email, String(f.get("password") ?? ""));
+  if (!u) return { error: "Nieprawidłowy e-mail lub hasło." };
+  if (!u.verified) {
+    // nowy link najwyzej co 5 minut
+    const fresh = !tooMany("verify:" + u.id, 1, 300_000);
+    if (fresh) await sendVerify(u.id, u.email, u.name).catch((e) => console.error("mail weryfikacji:", e));
+    return {
+      error: `Najpierw potwierdź adres e-mail. Kliknij link, który wysłaliśmy na ${u.email}${fresh ? " (właśnie wysłaliśmy nowy)" : ""}. Sprawdź też folder Spam.`,
+    };
+  }
+  await startSession(u.id);
   redirect(safeNext(str(f, "next")));
 }
 
 export async function logout() {
   await endSession();
   redirect("/");
-}
-
-export async function resendVerify(): Promise<FormState> {
-  const u = await requireUser();
-  if (u.verified) return { ok: "Adres jest już potwierdzony." };
-  if (tooMany("verify:" + u.id, 3, 3_600_000)) return { error: "Link wysłaliśmy już kilka razy – sprawdź też folder Spam." };
-  await sendVerify(u.id, u.email, u.name);
-  return { ok: "Wysłaliśmy nowy link. Sprawdź skrzynkę (także Spam)." };
 }
 
 export async function requestReset(_: FormState, f: FormData): Promise<FormState> {
@@ -105,7 +105,9 @@ export async function setNewPassword(_: FormState, f: FormData): Promise<FormSta
   if (f.get("password") !== f.get("password2")) return { error: "Hasła nie są takie same." };
   const userId = consumeToken(str(f, "token"), "reset");
   if (!userId) return { error: "Link wygasł albo był już użyty. Poproś o nowy." };
-  db().prepare("UPDATE users SET pass_hash = ? WHERE id = ?").run(await hashPassword(p.data), userId);
+  db().prepare("UPDATE users SET pass_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?").run(await hashPassword(p.data), Date.now(), userId);
+  // link z maila potwierdza tez adres - podpinamy zamowienia zlozone bez konta
+  db().prepare("UPDATE orders SET user_id = ? WHERE user_id IS NULL AND email = (SELECT email FROM users WHERE id = ?)").run(userId, userId);
   db().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
   await startSession(userId);
   redirect("/konto?haslo=1");

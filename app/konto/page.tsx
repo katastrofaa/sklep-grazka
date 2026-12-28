@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, LogOut, Mail, Package, Settings, ShieldCheck } from "lucide-react";
+import { ArrowRight, LogOut, Package, Settings, ShieldCheck } from "lucide-react";
 import { ActionForm, Field } from "@/components/action-form";
 import { StatusBadge } from "@/components/order-details";
 import { PageHero } from "@/components/page-hero";
 import { requireUser } from "@/lib/auth";
 import { money } from "@/lib/checkout";
 import { ordersOf } from "@/lib/orders";
-import { changePassword, deleteAccount, logout, resendVerify, saveProfile } from "./actions";
+import { changePassword, deleteAccount, logout, saveProfile } from "./actions";
 
 export const metadata: Metadata = { title: "Moje konto", robots: { index: false } };
 
 const NOTICES: Record<string, string> = {
-  witaj: "Konto założone! Wysłaliśmy link do potwierdzenia adresu e-mail.",
   potwierdzono: "Adres e-mail potwierdzony. Zamówienia złożone wcześniej na ten adres są już w koncie.",
   haslo: "Nowe hasło zapisane.",
-  wygasl: "Link wygasł albo był już użyty.",
 };
 
 export default function AccountPage({ searchParams }: PageProps<"/konto">) {
@@ -42,17 +40,6 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/konto">["
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="space-y-6">
         {notice && <p className="rounded-2xl bg-blue-100 px-5 py-3 font-medium text-navy">{NOTICES[notice]}</p>}
-        {!u.verified && (
-          <div className="card flex flex-col gap-4 border-blue/30 p-5 sm:flex-row sm:items-center">
-            <Mail className="h-6 w-6 shrink-0 text-blue" />
-            <p className="flex-1 text-sm text-muted">
-              <strong className="text-navy">Potwierdź adres {u.email}.</strong> Kliknij link z maila – wtedy w koncie pojawią się też zamówienia złożone wcześniej bez logowania.
-            </p>
-            <ActionForm action={resendVerify} submit="Wyślij link ponownie" className="grid gap-2" danger>
-              {null}
-            </ActionForm>
-          </div>
-        )}
 
         <section className="card p-6 sm:p-8">
           <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-navy">
