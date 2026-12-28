@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // przykladowe zdjecia produktow (Unsplash) - do testow, przed sprzedaza zdjecia wlasne w public/
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" }],
+  },
   turbopack: {
     rules: {
       "*.css": {
