@@ -44,14 +44,13 @@ async function sendVerify(userId: string, email: string, name: string) {
 const Register = z.object({
   name: z.string().trim().min(3, "Podaj imię i nazwisko.").max(80),
   email: z.email("Podaj poprawny adres e-mail.").max(120),
-  phone: z.string().trim().max(20).optional(),
   password,
   terms: z.literal("on", { error: "Zaakceptuj regulamin." }),
 });
 
 export async function register(_: FormState, f: FormData): Promise<FormState> {
   if (tooMany("reg:" + (await ip()), 5, 3_600_000)) return { error: "Za dużo prób. Spróbuj za godzinę." };
-  const p = Register.safeParse({ name: str(f, "name"), email: str(f, "email"), phone: str(f, "phone") || undefined, password: String(f.get("password") ?? ""), terms: f.get("terms") });
+  const p = Register.safeParse({ name: str(f, "name"), email: str(f, "email"), password: String(f.get("password") ?? ""), terms: f.get("terms") });
   if (!p.success) return { error: p.error.issues[0]?.message };
   if (findByEmail(p.data.email)) return { error: "Konto z tym adresem już istnieje. Zaloguj się albo zresetuj hasło." };
   const id = await createUser(p.data);
