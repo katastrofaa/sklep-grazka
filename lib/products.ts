@@ -21,6 +21,8 @@ export type Product = {
   badge?: "Nowość" | "Bestseller" | "Promocja";
   /** Opcjonalne zdjecie z public/ (np. /images/produkty/<sku>.webp). Bez zdjecia - elegancki kafelek w kolorach kategorii. */
   image?: string;
+  /** Autor/licencja zdjecia, gdy licencja tego wymaga (np. Open Food Facts, CC BY-SA). */
+  imageCredit?: string;
   /** Waga w kg - do wyboru gabarytu paczki. */
   weight: number;
   /** GPSR: producent albo podmiot odpowiedzialny w UE (nazwa, adres, e-mail lub strona). */

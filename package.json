@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "symplex:import": "node --env-file-if-exists=.env.local scripts/symplex-import.ts"
+    "symplex:import": "node --env-file-if-exists=.env.local scripts/symplex-import.ts",
+    "zdjecia": "node --env-file-if-exists=.env.local scripts/zdjecia.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

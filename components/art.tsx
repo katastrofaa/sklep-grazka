@@ -32,8 +32,10 @@ export function CategoryIcon({ icon, className }: { icon: Category["icon"]; clas
 export function Art({ category, image, alt, className = "", big = false, tint = false }: { category: string; image?: string; alt: string; className?: string; big?: boolean; tint?: boolean }) {
   const c = categoryBySlug(category);
   const [a, b] = c?.tone ?? ["#f4e7ca", "#dbe7ee"];
+  // zdjecia produktow (npm run zdjecia) to zwykle packshoty na bialym tle - caly produkt widoczny, bez przycinania
+  const packshot = !!image?.startsWith("/images/produkty/");
   return (
-    <div className={`relative isolate overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 20% 10%, ${a} 0%, ${b} 100%)` }}>
+    <div className={`relative isolate overflow-hidden ${className}`} style={{ background: packshot ? "#fff" : `radial-gradient(120% 90% at 20% 10%, ${a} 0%, ${b} 100%)` }}>
       {image ? (
         <>
           <Image
@@ -41,7 +43,7 @@ export function Art({ category, image, alt, className = "", big = false, tint = 
             alt={alt}
             fill
             sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-            className={`object-cover ${tint ? "saturate-[0.8] sepia-[0.12] transition duration-700 group-hover:saturate-100 group-hover:sepia-0" : ""}`}
+            className={`${packshot ? "object-contain p-[8%]" : "object-cover"} ${tint ? "saturate-[0.8] sepia-[0.12] transition duration-700 group-hover:saturate-100 group-hover:sepia-0" : ""}`}
           />
           {tint && (
             <>

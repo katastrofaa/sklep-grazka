@@ -6,7 +6,7 @@
 import type { Product } from "../products";
 
 /** Dane, ktorych nie ma w SB (opisy, zdjecia, kategorie) - plik data/symplex/opisy.json, klucz = kod towaru. */
-export type Extra = Record<string, Partial<Pick<Product, "category" | "short" | "description" | "details" | "badge" | "image" | "weight" | "oldPrice" | "producer" | "safety">>>;
+export type Extra = Record<string, Partial<Pick<Product, "category" | "short" | "description" | "details" | "badge" | "image" | "imageCredit" | "weight" | "oldPrice" | "producer" | "safety">>>;
 
 /** Nazwy kolumn w eksporcie (wielkosc liter i polskie znaki bez znaczenia). Dopisz, jesli SB nazywa je inaczej. */
 const COLUMNS: Record<string, string[]> = {
@@ -113,6 +113,7 @@ export function parseTowary(raw: Uint8Array, extra: Extra = {}): Product[] {
       details: e.details,
       badge: e.badge,
       image: e.image,
+      imageCredit: e.imageCredit,
       weight: num(col(r, "weight")) || e.weight || 1,
       producer: col(r, "producer") || e.producer,
       safety: e.safety,

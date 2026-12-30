@@ -60,6 +60,12 @@ Zabezpieczenia: bez klucza trasy zwracają 401; plik z mniej niż połową dotyc
 - Nazwy pisane WIELKIMI LITERAMI są zamieniane na zwykłe zdanie (kody i znane marki zostają).
 - Sklep pokazuje produkty po 24 na stronę (`/api/produkty`), podstrony kategorii po 48 (`/oferta/<kategoria>?strona=2`). Domyślnie tylko dostępne; niedostępne po zaznaczeniu „Pokaż też chwilowo niedostępne”.
 
+### Zdjęcia produktów po EAN (`npm run zdjecia`)
+- `npm run zdjecia -- szukaj --limit 500`: Open Food Facts (darmowe, licencja CC BY-SA, podpis pod zdjęciem) i Go-UPC (płatne, klucz `GO_UPC_API_KEY` w `.env.local`). Polskich artykułów domowych w darmowej bazie prawie nie ma.
+- `npm run zdjecia -- folder "C:\\Zdjecia\\Altom"`: zdjęcia od hurtowni/producenta nazwane kodem EAN albo kodem towaru (np. `5900942137923.jpg`).
+- Przegląd: `data/zdjecia/przeglad.html` (klik = odrzuć, „Zapisz odrzucone” → `data/zdjecia/odrzucone.json`), potem `npm run zdjecia -- zapisz`.
+- Wynik: `public/images/produkty/<kod>.webp` (800 px) + wpis w `data/symplex/opisy.json`. Commit obu i wdrożenie – sklep dokłada zdjęcia przy czytaniu katalogu, bez ponownego wgrywania CSV.
+
 ### API (nagłówek `Authorization: Bearer <SYMPLEX_TOKEN>`)
 - `GET /api/symplex/orders?since=<ISO>`: lista zamówień,
 - `GET /api/symplex/orders/<nr>?format=csv|xml`: plik zamówienia do importu w SB,

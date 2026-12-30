@@ -32,7 +32,13 @@ export async function readSaved(): Promise<Product[]> {
 /** Bez pamieci podrecznej - do liczenia zamowien (zawsze aktualne ceny i stany). */
 export async function readCatalog(): Promise<Product[]> {
   const list = await readSaved();
-  return list.length > 0 ? list : sampleProducts;
+  if (list.length === 0) return sampleProducts;
+  // zdjecia dodane pozniej (npm run zdjecia) widac od razu, bez ponownego wgrywania kartoteki
+  const extra = await readExtra();
+  return list.map((p) => {
+    const e = extra[p.sku];
+    return e?.image && e.image !== p.image ? { ...p, image: e.image, imageCredit: e.imageCredit } : p;
+  });
 }
 
 /** Z pamiecia podreczna - do stron. Odswiezana przez revalidateTag(CATALOG_TAG) po synchronizacji. */

@@ -58,6 +58,7 @@ export default async function ProductPage({ params }: PageProps<"/produkt/[slug]
         <Reveal y={16}>
           <div className="card overflow-hidden p-2 lg:sticky lg:top-28">
             <Art category={p.category} image={p.image} alt={p.name} big className="aspect-square rounded-[1.25rem]" />
+            {p.imageCredit && <p className="px-3 pt-2 pb-1 text-xs text-muted">{p.imageCredit}</p>}
           </div>
         </Reveal>
         <div>
