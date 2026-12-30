@@ -188,7 +188,7 @@ export default function Home() {
                   <Clock className="h-6 w-6 text-cream" />
                   <p className="mt-3 font-display text-xl font-bold">Godziny otwarcia</p>
                   <p className="mt-1 text-cream/80">
-                    Pn–Pt: 10:00–18:00
+                    Pn–Pt: 9:00–17:00
                     <br />
                     So: 9:00–14:00
                   </p>

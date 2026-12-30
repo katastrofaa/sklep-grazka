@@ -34,6 +34,7 @@ export const categories: Category[] = [
   },
   {
     slug: "garnki",
+    image: unsplash("1604414499020-f9ac575bc5ec"),
     name: "Garnki i patelnie",
     tagline: "Garnki, patelnie, rondle i czajniki",
     intro: "Garnki emaliowane, stalowe i z powłoką granitową, patelnie do smażenia i naleśników, rondle, brytfanny i czajniki na gaz oraz indukcję. Komplety i pojedyncze sztuki znanych marek.",
@@ -44,6 +45,7 @@ export const categories: Category[] = [
   },
   {
     slug: "kuchnia",
+    image: unsplash("1777499455310-80354aa1021f"),
     name: "Przybory kuchenne",
     tagline: "Noże, deski, sztućce i drobne przybory",
     intro: "Wszystko, co przydaje się przy gotowaniu: noże i deski, sztućce, tarki, sitka, łyżki i łopatki, młynki, wagi kuchenne, suszarki do naczyń i dziesiątki sprytnych drobiazgów.",
@@ -54,6 +56,7 @@ export const categories: Category[] = [
   },
   {
     slug: "pieczenie",
+    image: unsplash("1586664510812-52b8306f3fb0"),
     name: "Pieczenie",
     tagline: "Formy, tortownice, blachy i foremki",
     intro: "Tortownice, formy do babki i keksówki, blachy, naczynia żaroodporne, foremki, wykrawacze i dodatki do dekorowania ciast – na co dzień i od święta.",
@@ -64,6 +67,7 @@ export const categories: Category[] = [
   },
   {
     slug: "przechowywanie",
+    image: unsplash("1767647984458-0a75f8d92b5e"),
     name: "Pojemniki i słoiki",
     tagline: "Pojemniki, słoiki, termosy i organizery",
     intro: "Pojemniki na żywność, słoiki i zakrętki do przetworów, butelki, chlebaki, termosy, woreczki i organizery – porządek w kuchni, spiżarni i szafkach.",
@@ -142,6 +146,7 @@ export const categories: Category[] = [
   },
   {
     slug: "sprzatanie",
+    image: unsplash("1563453392212-326f5e854473"),
     name: "Sprzątanie",
     tagline: "Mopy, szczotki, ścierki i worki",
     intro: "Mopy i wiadra, miotły, szczotki, gąbki i ścierki, worki na śmieci, ręczniki papierowe i papier toaletowy, rękawice oraz suszarki na pranie.",
@@ -152,6 +157,7 @@ export const categories: Category[] = [
   },
   {
     slug: "kosmetyki",
+    image: unsplash("1636846528145-46195929433c"),
     name: "Kosmetyki i higiena",
     tagline: "Mydła, szampony, kremy i higiena",
     intro: "Mydła, żele pod prysznic, szampony, kremy, pasty do zębów, dezodoranty i artykuły higieniczne sprawdzonych marek, m.in. Ziaja, Nivea, Joanna i Luksja.",
@@ -162,6 +168,7 @@ export const categories: Category[] = [
   },
   {
     slug: "odziez",
+    image: unsplash("1585499583264-491df5142e83"),
     name: "Rajstopy i skarpety",
     tagline: "Rajstopy, skarpety, stopki i bielizna",
     intro: "Rajstopy w wielu grubościach, skarpety, stopki, podkolanówki, bielizna i drobna odzież – dla dorosłych i dzieci.",
@@ -172,6 +179,7 @@ export const categories: Category[] = [
   },
   {
     slug: "dekoracje",
+    image: unsplash("1601479604588-68d9e6d386b5"),
     name: "Świece i dekoracje",
     tagline: "Świece, znicze, figurki i ozdoby",
     intro: "Świece i świeczniki, znicze i wkłady, figurki, wazony, kartki okolicznościowe, torebki prezentowe i ozdoby świąteczne na Boże Narodzenie i Wielkanoc.",

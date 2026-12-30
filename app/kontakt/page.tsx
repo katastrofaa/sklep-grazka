@@ -7,14 +7,14 @@ import { site, tel } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Kontakt – Sklep Wielobranżowy Grażka we Wrocławiu",
-  description: "Masz pytania o ofertę? Zadzwoń, napisz albo odwiedź nas: ul. Prądzyńskiego 26c, Wrocław. Pn–Pt 10–18, So 9–14.",
+  description: "Masz pytania o ofertę? Zadzwoń, napisz albo odwiedź nas: ul. Prądzyńskiego 26c, Wrocław. Pn–Pt 9–17, So 9–14.",
   alternates: { canonical: "/kontakt" },
 };
 
 export default function ContactPage() {
   const cards = [
     { I: MapPin, t: "Adres", body: <>{site.fullName}<br />{site.address.street}<br />{site.address.postal} {site.address.city}</> },
-    { I: Clock, t: "Godziny otwarcia", body: <>Pn – Pt: 10:00 – 18:00<br />So: 09:00 – 14:00<br />Nd: nieczynne</> },
+    { I: Clock, t: "Godziny otwarcia", body: <>Pn – Pt: 09:00 – 17:00<br />So: 09:00 – 14:00<br />Nd: nieczynne</> },
     { I: Phone, t: "Telefon", body: <>{site.phones.map((p) => <a key={p} href={tel(p)} className="block hover:text-navy">{p}</a>)}</> },
     { I: Mail, t: "E-mail", body: <a href={`mailto:${site.email}`} className="hover:text-navy">{site.email}</a> },
   ];

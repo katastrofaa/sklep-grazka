@@ -29,7 +29,7 @@ export async function mailStatus(o: StoredOrder, status: OrderStatus, extra: { c
   if (!s.mail) return;
   const lines = [`Zamówienie ${o.number}: ${s.text}`];
   if (status === "wyslane" && extra.tracking) lines.push(`Numer przesyłki: ${extra.tracking}. Paczkę możesz śledzić u przewoźnika lub na naszej stronie.`);
-  if (status === "gotowe_do_odbioru") lines.push("Zapraszamy: pn–pt 10:00–18:00, sob. 9:00–14:00. Podaj numer zamówienia przy kasie.");
+  if (status === "gotowe_do_odbioru") lines.push("Zapraszamy: pn–pt 9:00–17:00, sob. 9:00–14:00. Podaj numer zamówienia przy kasie.");
   if (extra.note) lines.push(extra.note);
   const button =
     status === "wyslane" && extra.tracking ? { label: "Śledź przesyłkę", href: trackingUrl(extra.carrier, extra.tracking) } : { label: "Zobacz zamówienie", href: orderLink(o, extra.hasAccount) };

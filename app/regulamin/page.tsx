@@ -30,7 +30,7 @@ export default function TermsPage() {
       <ul>
         <li>adres: {seller} (sklep stacjonarny – tam też można odebrać zamówienie i złożyć zwrot lub reklamację),</li>
         <li>e-mail: <a href={`mailto:${site.email}`}>{site.email}</a>,</li>
-        <li>telefon: {site.phones.join(", ")} – w godzinach otwarcia sklepu: pn–pt 10:00–18:00, sob. 9:00–14:00 (opłata według cennika operatora),</li>
+        <li>telefon: {site.phones.join(", ")} – w godzinach otwarcia sklepu: pn–pt 9:00–17:00, sob. 9:00–14:00 (opłata według cennika operatora),</li>
         <li><Link href="/kontakt">formularz kontaktowy</Link>.</li>
       </ul>
 

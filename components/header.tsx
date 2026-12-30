@@ -88,7 +88,7 @@ export function Header({ account }: { account?: React.ReactNode }) {
             </a>
           </div>
           <span className="flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" /> Pn–Pt 10–18 · So 9–14 · {site.address.street}, {site.address.city}
+            <Clock className="h-3.5 w-3.5" /> Pn–Pt 9–17 · So 9–14 · {site.address.street}, {site.address.city}
           </span>
         </div>
       </div>

@@ -79,7 +79,7 @@ export function Footer() {
             <li className="flex gap-2.5">
               <Clock className="mt-0.5 h-4 w-4 shrink-0 text-cream" />
               <span>
-                Pn–Pt 10:00–18:00
+                Pn–Pt 9:00–17:00
                 <br />
                 So 9:00–14:00
               </span>

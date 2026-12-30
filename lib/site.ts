@@ -19,7 +19,7 @@ export const site = {
   phones: ["+48 728 824 689", "+48 609 705 856"],
   email: "pangrazyna@wp.pl",
   hours: [
-    { days: "Poniedziałek – piątek", short: "Pn – Pt", open: "10:00", close: "18:00" },
+    { days: "Poniedziałek – piątek", short: "Pn – Pt", open: "09:00", close: "17:00" },
     { days: "Sobota", short: "So", open: "09:00", close: "14:00" },
     { days: "Niedziela", short: "Nd", open: null, close: null },
   ],

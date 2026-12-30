@@ -34,7 +34,7 @@ const jsonLd = {
   foundingDate: String(site.founded),
   address: { "@type": "PostalAddress", streetAddress: site.address.street.replace("ul. ", ""), postalCode: site.address.postal, addressLocality: site.address.city, addressRegion: "dolnośląskie", addressCountry: "PL" },
   openingHoursSpecification: [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "10:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "17:00" },
     { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "14:00" },
   ],
 };
