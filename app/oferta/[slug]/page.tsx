@@ -7,7 +7,11 @@ import { PageHero } from "@/components/page-hero";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { categories, categoryBySlug } from "@/lib/categories";
-import { getProducts } from "@/lib/catalog";
+import { Suspense } from "react";
+import { Pager } from "@/components/pager";
+import { queryProducts } from "@/lib/catalog";
+
+const PER = 48;
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -19,10 +23,9 @@ export async function generateMetadata({ params }: PageProps<"/oferta/[slug]">):
   return { title: c.seoTitle, description: c.seoDescription, alternates: { canonical: `/oferta/${c.slug}` } };
 }
 
-export default async function CategoryPage({ params }: PageProps<"/oferta/[slug]">) {
+export default async function CategoryPage({ params, searchParams }: PageProps<"/oferta/[slug]">) {
   const c = categoryBySlug((await params).slug);
   if (!c) notFound();
-  const items = (await getProducts()).filter((p) => p.category === c.slug).slice(0, 8);
   return (
     <>
       <PageHero title={c.name} lead={c.tagline} crumbs={[{ href: "/oferta", label: "Oferta" }, { href: `/oferta/${c.slug}`, label: c.name }]} />
@@ -55,16 +58,36 @@ export default async function CategoryPage({ params }: PageProps<"/oferta/[slug]
           </Link>
         </Reveal>
       </section>
-      {items.length > 0 && (
-        <section className="container-x mt-20">
-          <h2 className="h-display text-3xl text-navy">W sklepie online</h2>
-          <div className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            {items.map((p, i) => (
-              <ProductCard key={p.sku} p={p} i={i} />
-            ))}
-          </div>
-        </section>
-      )}
+      <Suspense fallback={<section className="container-x mt-20 h-96" aria-hidden />}>
+        <CategoryProducts slug={c.slug} name={c.name} searchParams={searchParams} />
+      </Suspense>
     </>
+  );
+}
+
+/** Produkty kategorii po 48 na strone (?strona=2) - zwykle linki, zeby Google widzial caly asortyment. */
+async function CategoryProducts({ slug, name, searchParams }: { slug: string; name: string; searchParams: PageProps<"/oferta/[slug]">["searchParams"] }) {
+  const sp = await searchParams;
+  const strona = Number(Array.isArray(sp.strona) ? sp.strona[0] : sp.strona) || 1;
+  const { items, total, page, pages } = await queryProducts({ kategoria: slug, strona, perPage: PER });
+  if (total === 0) return null;
+  return (
+    <section id="produkty" className="container-x mt-20 scroll-mt-28">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="h-display text-3xl text-navy">W sklepie online</h2>
+        <p className="text-muted">
+          {total.toLocaleString("pl-PL")} dostępnych · strona {page} z {pages}
+        </p>
+      </div>
+      <div className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
+        {items.map((p, i) => (
+          <ProductCard key={p.sku} p={p} i={i} />
+        ))}
+      </div>
+      <Pager page={page} pages={pages} href={(n) => `/oferta/${slug}${n > 1 ? `?strona=${n}` : ""}#produkty`} />
+      <p className="mt-6 text-center text-sm text-muted">
+        Szukasz czegoś konkretnego? <Link href={`/?kategoria=${slug}#sklep`} className="font-semibold text-blue hover:underline">Wyszukaj w kategorii {name}</Link>
+      </p>
+    </section>
   );
 }

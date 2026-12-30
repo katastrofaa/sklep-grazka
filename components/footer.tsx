@@ -13,7 +13,7 @@ export function Footer() {
         <div>
           <Logo light />
           <p className="mt-5 max-w-xs text-sm leading-relaxed">
-            Od {site.founded} roku we Wrocławiu: porcelana, pościele, obrusy, AGD, chemia z Niemiec i Włoch oraz wszystko do domu i ogrodu.
+            Od {site.founded} roku we Wrocławiu: porcelana, garnki, przybory kuchenne, pościele, obrusy, AGD, chemia z Niemiec i Włoch, kosmetyki i wszystko do domu i ogrodu.
           </p>
           <a href={site.rzetelnaFirma} target="_blank" rel="noopener" className="mt-5 inline-flex rounded-full bg-white/10 px-4 py-2 text-xs font-semibold text-cream ring-1 ring-white/15 transition hover:bg-white/15">
             ✓ Rzetelna Firma – sprawdź certyfikat

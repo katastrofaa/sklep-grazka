@@ -1,50 +1,97 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Loader2, Search, SlidersHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { CategoryIcon } from "./art";
+import { Pager } from "./pager";
 import { ProductCard } from "./product-card";
 import { Select } from "./select";
 import { categories } from "@/lib/categories";
-import { useCatalog } from "./catalog";
+import type { Product } from "@/lib/products";
 
 type Sort = "polecane" | "tanio" | "drogo" | "nazwa";
+type Page = { items: Product[]; total: number; page: number; pages: number };
 
-const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+const plural = (n: number) => (n === 1 ? "produkt" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "produkty" : "produktów");
 
+/** Sklep na stronie glownej: produkty po 24 na strone z /api/produkty (filtry w adresie: ?kategoria=&q=&strona=). */
 export function Shop() {
-  const { products } = useCatalog();
   const [cat, setCat] = useState<string>("wszystko");
   const [q, setQ] = useState("");
+  const [query, setQuery] = useState(""); // q po krotkiej przerwie w pisaniu
   const [sort, setSort] = useState<Sort>("polecane");
+  const [page, setPage] = useState(1);
+  const [all, setAll] = useState(false);
+  const [data, setData] = useState<Page | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [ready, setReady] = useState(false);
+  const top = useRef<HTMLElement>(null);
 
-  // kategoria z linku (?kategoria=chemia) - np. ze stopki albo podstrony oferty
+  // stan z linku (?kategoria=chemia&q=...&strona=2) - np. ze stopki albo podstrony oferty
   useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get("kategoria");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- jednorazowo z adresu strony
+    const sp = new URLSearchParams(window.location.search);
+    const k = sp.get("kategoria");
+    /* eslint-disable react-hooks/set-state-in-effect -- jednorazowo z adresu strony */
     if (k && categories.some((c) => c.slug === k)) setCat(k);
+    const qq = sp.get("q") ?? "";
+    setQ(qq);
+    setQuery(qq);
+    setPage(Math.max(1, Number(sp.get("strona")) || 1));
+    setReady(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (q.trim() !== query) {
+        setQuery(q.trim());
+        setPage(1);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [q, query]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const url = new URL(window.location.href);
+    const put = (k: string, v: string | null) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+    put("kategoria", cat === "wszystko" ? null : cat);
+    put("q", query || null);
+    put("strona", page > 1 ? String(page) : null);
+    window.history.replaceState(null, "", url);
+
+    const ctrl = new AbortController();
+    const sp = new URLSearchParams({ sort, strona: String(page) });
+    if (cat !== "wszystko") sp.set("kategoria", cat);
+    if (query) sp.set("q", query);
+    if (all) sp.set("wszystkie", "1");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- wskaznik ladowania przy kazdym nowym zapytaniu
+    setBusy(true);
+    fetch("/api/produkty?" + sp, { signal: ctrl.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Page>) : Promise.reject()))
+      .then((d) => {
+        setData(d);
+        setBusy(false);
+      })
+      .catch((e) => {
+        if (e?.name !== "AbortError") setBusy(false);
+      });
+    return () => ctrl.abort();
+  }, [ready, cat, query, sort, page, all]);
 
   const pick = (c: string) => {
     setCat(c);
-    const url = new URL(window.location.href);
-    if (c === "wszystko") url.searchParams.delete("kategoria");
-    else url.searchParams.set("kategoria", c);
-    window.history.replaceState(null, "", url);
+    setPage(1);
   };
-
-  const list = useMemo(() => {
-    const words = norm(q).split(/\s+/).filter(Boolean);
-    const rank = { Bestseller: 0, Promocja: 1, Nowość: 2 } as const;
-    const out = products.filter((p) => (cat === "wszystko" || p.category === cat) && words.every((w) => norm(p.name + " " + p.short + " " + p.description).includes(w)));
-    return out.sort((a, b) =>
-      sort === "tanio" ? a.price - b.price : sort === "drogo" ? b.price - a.price : sort === "nazwa" ? a.name.localeCompare(b.name, "pl") : (a.badge ? rank[a.badge] : 9) - (b.badge ? rank[b.badge] : 9),
-    );
-  }, [products, cat, q, sort]);
+  const go = (n: number) => {
+    setPage(n);
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const list = data?.items ?? [];
 
   return (
-    <section id="sklep" className="container-x scroll-mt-28 pt-8">
+    <section ref={top} id="sklep" className="container-x scroll-mt-28 pt-8">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <span className="eyebrow">Sklep internetowy</span>
@@ -54,11 +101,14 @@ export function Shop() {
         <div className="flex flex-col gap-2 min-[480px]:flex-row">
           <label className="relative flex-1 lg:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj produktu…" className="field rounded-full pl-11" aria-label="Szukaj produktu" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj produktu…" className="field rounded-full pl-11" aria-label="Szukaj produktu" type="search" />
           </label>
           <Select
             value={sort}
-            onChange={setSort}
+            onChange={(v) => {
+              setSort(v);
+              setPage(1);
+            }}
             label="Sortuj"
             icon={<SlidersHorizontal className="h-4 w-4" />}
             className="min-[480px]:w-56"
@@ -92,7 +142,26 @@ export function Shop() {
           })}
         </div>
 
-        <motion.div layout className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+          <span className="flex items-center gap-2" aria-live="polite">
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {data ? `${data.total.toLocaleString("pl-PL")} ${plural(data.total)}${data.pages > 1 ? ` · strona ${data.page} z ${data.pages}` : ""}` : "Wczytywanie produktów…"}
+          </span>
+          <label className="flex cursor-pointer items-center gap-2 font-medium text-navy">
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={(e) => {
+                setAll(e.target.checked);
+                setPage(1);
+              }}
+              className="h-4 w-4 accent-[#252959]"
+            />
+            Pokaż też chwilowo niedostępne
+          </label>
+        </div>
+
+        <motion.div layout className={`mt-4 grid grid-cols-1 gap-4 transition-opacity min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${busy && data ? "opacity-60" : ""}`}>
           <AnimatePresence mode="popLayout">
             {list.map((p, i) => (
               <ProductCard key={p.sku} p={p} i={i} />
@@ -100,10 +169,18 @@ export function Shop() {
           </AnimatePresence>
         </motion.div>
       </LayoutGroup>
-      {list.length === 0 && (
+      {!data && busy && (
+        <div className="mt-4 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden>
+          {Array.from({ length: 8 }, (_, i) => (
+            <div key={i} className="card aspect-[4/5] animate-pulse bg-white/50" />
+          ))}
+        </div>
+      )}
+      {data && <Pager page={data.page} pages={data.pages} onPage={go} />}
+      {data && list.length === 0 && !busy && (
         <div className="card mt-6 p-10 text-center">
           <p className="font-display text-xl font-bold text-navy">Nic nie znaleźliśmy</p>
-          <p className="mt-1 text-muted">Nie ma tego w sklepie online? Zadzwoń – może mamy to na półce w sklepie.</p>
+          <p className="mt-1 text-muted">{all ? "Nie ma tego w sklepie online? Zadzwoń – może mamy to na półce w sklepie." : "Spróbuj zaznaczyć „Pokaż też chwilowo niedostępne” albo zadzwoń – może mamy to na półce w sklepie."}</p>
         </div>
       )}
     </section>

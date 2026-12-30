@@ -62,7 +62,7 @@ export default function Home() {
 
           {/* bento kategorii */}
           <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
-            {categories.slice(0, 4).map((c, i) => (
+            {categories.filter((c) => c.image).slice(0, 4).map((c, i) => (
               <Reveal key={c.slug} delay={0.15 + i * 0.08} className={i % 2 ? "translate-y-8" : ""}>
                 <Link href={`/?kategoria=${c.slug}#sklep`} className="group block" style={{ ["--r" as string]: `${i % 2 ? 1.5 : -1.5}deg` }}>
                   <div className="card overflow-hidden p-2 transition duration-500 ease-(--ease-out-soft) group-hover:-translate-y-1.5 group-hover:shadow-[0_30px_60px_-30px_rgb(37_41_89/0.55)]">

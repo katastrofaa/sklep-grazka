@@ -4,8 +4,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "./cart";
+import type { Product } from "@/lib/products";
 
-export function AddToCart({ sku, stock }: { sku: string; stock: number }) {
+export function AddToCart({ product }: { product: Product }) {
+  const stock = product.stock;
   const cart = useCart();
   const [qty, setQty] = useState(1);
   const [done, setDone] = useState(false);
@@ -24,7 +26,7 @@ export function AddToCart({ sku, stock }: { sku: string; stock: number }) {
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={() => {
-          cart.add(sku, qty);
+          cart.add(product, qty);
           setDone(true);
           setTimeout(() => {
             setDone(false);

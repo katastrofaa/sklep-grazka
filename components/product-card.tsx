@@ -44,7 +44,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
             whileTap={{ scale: 0.9 }}
             disabled={out}
             onClick={() => {
-              cart.add(p.sku);
+              cart.add(p);
               setAdded(true);
               setTimeout(() => setAdded(false), 1400);
             }}

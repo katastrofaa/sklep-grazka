@@ -12,7 +12,7 @@ export type Category = {
   seoDescription: string;
   /** Kolory kafelka (gradient) - bez zdjec wyglada spojnie; zdjecie mozna dodac w public/images/kategorie/<slug>.webp */
   tone: [string, string];
-  icon: "porcelain" | "bed" | "table" | "appliance" | "spray" | "garden";
+  icon: "porcelain" | "bed" | "table" | "appliance" | "spray" | "garden" | "pot" | "chef" | "cake" | "box" | "broom" | "drop" | "shirt" | "gift";
   /** Zdjecie kategorii (przykladowe z Unsplash - do podmiany na zdjecia ze sklepu). */
   image?: string;
 };
@@ -23,8 +23,8 @@ export const categories: Category[] = [
   {
     slug: "porcelana",
     image: unsplash("1596381302286-65d0324b7a31"),
-    name: "Porcelana",
-    tagline: "Zastawy, kubki i wazy w unikatowych wzorach",
+    name: "Porcelana i szkło",
+    tagline: "Kubki, talerze, miski, szklanki i kieliszki",
     intro:
       "Porcelana to bardzo delikatny materiał, z którego od ponad tysiąca lat powstają wazy, kubki czy figurki – do dziś uważana jest za symbol luksusu i elegancji. W naszej ofercie znajdziesz szeroki wybór porcelany w różnych zdobieniach, także w unikatowych wzorach.",
     seoTitle: "Porcelana – duży wybór i ciekawe wzory",
@@ -33,10 +33,50 @@ export const categories: Category[] = [
     icon: "porcelain",
   },
   {
+    slug: "garnki",
+    name: "Garnki i patelnie",
+    tagline: "Garnki, patelnie, rondle i czajniki",
+    intro: "Garnki emaliowane, stalowe i z powłoką granitową, patelnie do smażenia i naleśników, rondle, brytfanny i czajniki na gaz oraz indukcję. Komplety i pojedyncze sztuki znanych marek.",
+    seoTitle: "Garnki i patelnie – emaliowane, stalowe, granitowe",
+    seoDescription: "Garnki, patelnie, rondle, brytfanny i czajniki. Emalia, stal nierdzewna i powłoka granitowa. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#f3e6d6", "#c9a57c"],
+    icon: "pot",
+  },
+  {
+    slug: "kuchnia",
+    name: "Przybory kuchenne",
+    tagline: "Noże, deski, sztućce i drobne przybory",
+    intro: "Wszystko, co przydaje się przy gotowaniu: noże i deski, sztućce, tarki, sitka, łyżki i łopatki, młynki, wagi kuchenne, suszarki do naczyń i dziesiątki sprytnych drobiazgów.",
+    seoTitle: "Przybory kuchenne – noże, deski, sztućce, akcesoria",
+    seoDescription: "Noże, deski, sztućce, tarki, sitka, młynki, wagi kuchenne i suszarki do naczyń. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#e6ecef", "#9db4c2"],
+    icon: "chef",
+  },
+  {
+    slug: "pieczenie",
+    name: "Pieczenie",
+    tagline: "Formy, tortownice, blachy i foremki",
+    intro: "Tortownice, formy do babki i keksówki, blachy, naczynia żaroodporne, foremki, wykrawacze i dodatki do dekorowania ciast – na co dzień i od święta.",
+    seoTitle: "Pieczenie – formy, tortownice, blachy, foremki",
+    seoDescription: "Tortownice, formy, blachy, naczynia żaroodporne, foremki i wykrawacze. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#f7ead9", "#dcb98f"],
+    icon: "cake",
+  },
+  {
+    slug: "przechowywanie",
+    name: "Pojemniki i słoiki",
+    tagline: "Pojemniki, słoiki, termosy i organizery",
+    intro: "Pojemniki na żywność, słoiki i zakrętki do przetworów, butelki, chlebaki, termosy, woreczki i organizery – porządek w kuchni, spiżarni i szafkach.",
+    seoTitle: "Pojemniki, słoiki i zakrętki – przechowywanie",
+    seoDescription: "Pojemniki na żywność, słoiki i zakrętki do przetworów, termosy, chlebaki i organizery. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#e8eee6", "#a9bda1"],
+    icon: "box",
+  },
+  {
     slug: "posciele",
     image: unsplash("1674475762498-75310193b4f4"),
-    name: "Pościele",
-    tagline: "Pościel, koce i poduszki na każdą porę roku",
+    name: "Pościel i ręczniki",
+    tagline: "Pościel, ręczniki, koce i dywaniki",
     intro:
       "Oferujemy szeroki wybór pościeli, koców i poduszek w wielu wzorach i stylach, dzięki czemu każdy znajdzie coś dla siebie. Doradzimy, jaki rodzaj pościeli będzie dla Ciebie najlepszy – nie tylko pod względem wyglądu.",
     seoTitle: "Pościele – szeroki wybór poduszek, koców i pościeli",
@@ -47,8 +87,8 @@ export const categories: Category[] = [
   {
     slug: "obrusy",
     image: unsplash("1558535284-3ade92aa58d4"),
-    name: "Obrusy",
-    tagline: "Do kuchni, jadalni i na taras",
+    name: "Obrusy i serwetki",
+    tagline: "Obrusy, bieżniki, serwetki i podkładki",
     intro:
       "Obrusy z najlepszej jakości materiałów, wykonane z dbałością o każdy szczegół. Mamy wiele wersji kolorystycznych i całą masę wzorów – dopasujesz je nie tylko do wyglądu domu, ale i do stylu życia. Do kuchni, na taras i nie tylko.",
     seoTitle: "Obrusy do kuchni, na taras i nie tylko",
@@ -59,8 +99,8 @@ export const categories: Category[] = [
   {
     slug: "agd",
     image: unsplash("1650940925927-f4a30c930a4d"),
-    name: "AGD",
-    tagline: "Sprawdzony sprzęt, który posłuży latami",
+    name: "AGD i elektryka",
+    tagline: "Drobne AGD, żarówki, baterie i latarki",
     intro:
       "Szukając sprzętu AGD, warto zwrócić uwagę na jakość, funkcjonalność i energooszczędność. Dobrze wykonany sprzęt posłuży przez wiele lat i nie będzie się szybko psuł – właśnie taki znajdziesz u nas.",
     seoTitle: "Sprzęt AGD – szeroki wybór urządzeń i gadżetów",
@@ -72,7 +112,7 @@ export const categories: Category[] = [
     slug: "chemia",
     image: unsplash("1626806819282-2c1dc01a5e0c"),
     name: "Chemia",
-    tagline: "Chemia z Niemiec i Włoch oraz profesjonalna",
+    tagline: "Środki piorące i czystości z Niemiec i Włoch",
     intro:
       "Wybór środków chemicznych jest ogromny – mamy wiele sprawdzonych marek najpopularniejszych środków. W asortymencie posiadamy chemię niemiecką i włoską oraz chemię profesjonalną.",
     groups: [
@@ -101,14 +141,54 @@ export const categories: Category[] = [
     icon: "spray",
   },
   {
+    slug: "sprzatanie",
+    name: "Sprzątanie",
+    tagline: "Mopy, szczotki, ścierki i worki",
+    intro: "Mopy i wiadra, miotły, szczotki, gąbki i ścierki, worki na śmieci, ręczniki papierowe i papier toaletowy, rękawice oraz suszarki na pranie.",
+    seoTitle: "Sprzątanie – mopy, szczotki, ścierki, worki na śmieci",
+    seoDescription: "Mopy, wiadra, szczotki, ścierki, gąbki, worki na śmieci, papier toaletowy i suszarki na pranie. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#e2ecf0", "#93b5c4"],
+    icon: "broom",
+  },
+  {
+    slug: "kosmetyki",
+    name: "Kosmetyki i higiena",
+    tagline: "Mydła, szampony, kremy i higiena",
+    intro: "Mydła, żele pod prysznic, szampony, kremy, pasty do zębów, dezodoranty i artykuły higieniczne sprawdzonych marek, m.in. Ziaja, Nivea, Joanna i Luksja.",
+    seoTitle: "Kosmetyki i higiena – mydła, szampony, kremy",
+    seoDescription: "Mydła, żele, szampony, kremy, pasty do zębów, dezodoranty i artykuły higieniczne. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#f5e9e4", "#d8b5a8"],
+    icon: "drop",
+  },
+  {
+    slug: "odziez",
+    name: "Rajstopy i skarpety",
+    tagline: "Rajstopy, skarpety, stopki i bielizna",
+    intro: "Rajstopy w wielu grubościach, skarpety, stopki, podkolanówki, bielizna i drobna odzież – dla dorosłych i dzieci.",
+    seoTitle: "Rajstopy, skarpety i bielizna",
+    seoDescription: "Rajstopy, skarpety, stopki, podkolanówki i bielizna dla dorosłych i dzieci. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#ece6f0", "#b7aac4"],
+    icon: "shirt",
+  },
+  {
+    slug: "dekoracje",
+    name: "Świece i dekoracje",
+    tagline: "Świece, znicze, figurki i ozdoby",
+    intro: "Świece i świeczniki, znicze i wkłady, figurki, wazony, kartki okolicznościowe, torebki prezentowe i ozdoby świąteczne na Boże Narodzenie i Wielkanoc.",
+    seoTitle: "Świece, znicze i dekoracje do domu",
+    seoDescription: "Świece, świeczniki, znicze, figurki, wazony, kartki i ozdoby świąteczne. Sklep Grażka we Wrocławiu i online.",
+    tone: ["#f6ecd8", "#e0c27f"],
+    icon: "gift",
+  },
+  {
     slug: "dom-i-ogrod",
     image: unsplash("1485955900006-10f4d324d411"),
     name: "Dom i ogród",
-    tagline: "Ziemia ogrodnicza, doniczki, słoiki i zakrętki",
+    tagline: "Doniczki, ziemia, wieszaki, półki i drobiazgi",
     intro:
-      "W naszej ofercie znajdziesz również ziemię ogrodniczą, różnego rodzaju doniczki, słoiki oraz zakrętki – wszystko, czego potrzeba do ogródka, na balkon i do domowych przetworów.",
-    seoTitle: "Dom i ogród – ziemia, doniczki, słoiki i zakrętki",
-    seoDescription: "Ziemia ogrodnicza, doniczki, słoiki i zakrętki do przetworów. Sklep Grażka we Wrocławiu i online.",
+      "Ziemia ogrodnicza, nawozy i doniczki, środki na owady, wieszaki, półki i akcesoria łazienkowe, parasole, torby oraz artykuły biurowe – wszystko, co przydaje się w domu, na balkonie i w ogródku.",
+    seoTitle: "Dom i ogród – doniczki, ziemia, wieszaki i akcesoria",
+    seoDescription: "Ziemia ogrodnicza, doniczki, środki na owady, wieszaki, półki, parasole i drobne artykuły do domu. Sklep Grażka we Wrocławiu i online.",
     tone: ["#efe9d6", "#c9bb8e"],
     icon: "garden",
   },

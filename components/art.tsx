@@ -1,14 +1,22 @@
 import Image from "next/image";
-import { BedDouble, CookingPot, Coffee, Flower2, SprayCan, UtensilsCrossed } from "lucide-react";
+import { BedDouble, Box, Brush, CakeSlice, ChefHat, CookingPot, Coffee, Droplets, Flower2, Gift, Plug, Shirt, SprayCan, UtensilsCrossed } from "lucide-react";
 import { categoryBySlug, type Category } from "@/lib/categories";
 
 const icons: Record<Category["icon"], typeof Coffee> = {
   porcelain: Coffee,
   bed: BedDouble,
   table: UtensilsCrossed,
-  appliance: CookingPot,
+  appliance: Plug,
   spray: SprayCan,
   garden: Flower2,
+  pot: CookingPot,
+  chef: ChefHat,
+  cake: CakeSlice,
+  box: Box,
+  broom: Brush,
+  drop: Droplets,
+  shirt: Shirt,
+  gift: Gift,
 };
 
 export function CategoryIcon({ icon, className }: { icon: Category["icon"]; className?: string }) {

@@ -11,8 +11,11 @@ import { FREE_SHIPPING_FROM, money } from "@/lib/checkout";
 import { getProduct, getProducts } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
+// przy budowaniu tylko czesc stron (katalog ma kilkanascie tysiecy pozycji) - reszta renderuje sie przy pierwszym wejsciu
 export async function generateStaticParams() {
-  return (await getProducts()).map((p) => ({ slug: p.slug }));
+  const list = await getProducts();
+  const top = list.filter((p) => p.stock > 0).slice(0, 60);
+  return (top.length ? top : list.slice(0, 1)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/produkt/[slug]">): Promise<Metadata> {
@@ -73,7 +76,7 @@ export default async function ProductPage({ params }: PageProps<"/produkt/[slug]
             </p>
           </Reveal>
           <Reveal delay={0.12}>
-            <AddToCart sku={p.sku} stock={p.stock} />
+            <AddToCart product={p} />
           </Reveal>
           <Reveal delay={0.18}>
             <ul className="mt-8 grid gap-3 sm:grid-cols-3">

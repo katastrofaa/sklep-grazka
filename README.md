@@ -53,6 +53,13 @@ Towary łączą się przez **kod towaru w SB = `sku` w sklepie**. Sklep czyta ka
 
 Zabezpieczenia: bez klucza trasy zwracają 401; plik z mniej niż połową dotychczasowych towarów jest odrzucany (`?force=1` wymusza); towaru ze stanem 0 nie da się zamówić; ten sam kod towaru zachowuje adres strony.
 
+### Eksport z kasy (SKLEP.CSV) i kategorie
+- Parser czyta też eksport w formacie osCommerce / Easy Populate (`v_products_model`, `v_products_name_1`, `v_products_price`, `v_products_quantity`, `v_tax_class_title`; tabulator, ISO-8859-2). Wgranie: `npm run symplex:import -- SKLEP.CSV` albo POST na `/api/symplex/products`.
+- Towar z gwiazdką na początku nazwy (`*NAZWA`) jest wycofany i nie trafia do sklepu. Doładowania telefonów są pomijane.
+- Plik nie ma grup, więc kategoria wynika z nazwy: reguły `RULES` w `lib/symplex/towary.ts` (14 kategorii z `lib/categories.ts`). Ręczna zmiana dla jednego towaru: `data/symplex/opisy.json` → `{ "<kod>": { "category": "garnki" } }`.
+- Nazwy pisane WIELKIMI LITERAMI są zamieniane na zwykłe zdanie (kody i znane marki zostają).
+- Sklep pokazuje produkty po 24 na stronę (`/api/produkty`), podstrony kategorii po 48 (`/oferta/<kategoria>?strona=2`). Domyślnie tylko dostępne; niedostępne po zaznaczeniu „Pokaż też chwilowo niedostępne”.
+
 ### API (nagłówek `Authorization: Bearer <SYMPLEX_TOKEN>`)
 - `GET /api/symplex/orders?since=<ISO>`: lista zamówień,
 - `GET /api/symplex/orders/<nr>?format=csv|xml`: plik zamówienia do importu w SB,

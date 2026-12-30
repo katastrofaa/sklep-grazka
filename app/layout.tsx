@@ -4,7 +4,6 @@ import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart";
 import { CatalogProvider } from "@/components/catalog";
-import { getProducts } from "@/lib/catalog";
 import { CartDrawer } from "@/components/cart-drawer";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -40,8 +39,7 @@ const jsonLd = {
   ],
 };
 
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const products = await getProducts();
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pl" className={`${body.variable} ${heading.variable}`}>
       <body className="grain min-h-dvh">
@@ -49,7 +47,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#tresc" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-cream">
           Przejdź do treści
         </a>
-        <CatalogProvider products={products}>
+        <CatalogProvider>
         <CartProvider>
           <Header
             account={
